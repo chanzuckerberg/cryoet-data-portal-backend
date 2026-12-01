@@ -31,7 +31,9 @@ class MdocTestHelper:
             warnings.warn(
                 "The mdoc's ZValue order differs from its DateTime order (the mdoc may have been sorted by tilt "
                 "angle). Frame acquisition order and accumulated dose follow ZValue unless the collection_metadata "
-                "option acquisition_order_from_datetime is set.",
+                "option acquisition_order_from_datetime is set. DateTime is local wall-clock time, so this can also "
+                "fire, incorrectly, on a tilt series acquired across a summer/winter (daylight saving) time change; "
+                "there ZValue is the true order.",
                 stacklevel=2,
             )
 

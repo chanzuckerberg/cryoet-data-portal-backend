@@ -85,7 +85,10 @@ class CollectionMetadataImporter(BaseFileImporter):
                 print(
                     f"WARNING: the mdoc sections for run {run_name} are not in DateTime order (the mdoc may have been "
                     "sorted by tilt angle). Acquisition order and accumulated dose follow ZValue; set the "
-                    "collection_metadata option acquisition_order_from_datetime if DateTime is the true order.",
+                    "collection_metadata option acquisition_order_from_datetime if DateTime is the true order. "
+                    "DateTime is local wall-clock time, so this warning can also fire, incorrectly, on a tilt series "
+                    "acquired across a summer/winter (daylight saving) time change; there ZValue is the true order "
+                    "and the option must stay off.",
                 )
             return zvalue_orders
 

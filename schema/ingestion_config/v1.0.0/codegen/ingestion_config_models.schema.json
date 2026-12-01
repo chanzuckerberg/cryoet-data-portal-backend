@@ -1893,7 +1893,7 @@
             "description": "Options for reading collection metadata (mdoc) files.",
             "properties": {
                 "acquisition_order_from_datetime": {
-                    "description": "If true, each section's acquisition order (and the order in which accumulated dose is summed) is the rank of its DateTime instead of its ZValue. Use this for mdocs whose sections were re-sorted by tilt angle and renumbered (e.g. by PACEtomo). Every section must then have a unique DateTime that parses with datetime_format.",
+                    "description": "If true, each section's acquisition order (and the order in which accumulated dose is summed) is the rank of its DateTime instead of its ZValue. Use this for mdocs whose sections were re-sorted by tilt angle and renumbered (e.g. by PACEtomo). Every section must then have a unique DateTime that parses with datetime_format. DateTime is local wall-clock time, so don't use this for tilt series acquired across a summer/winter (daylight saving) time change.",
                     "type": [
                         "boolean",
                         "null"

@@ -2435,7 +2435,9 @@ classes:
           accumulated dose is summed) is the rank of its DateTime instead of its ZValue.
           Use this for mdocs whose sections were re-sorted by tilt angle and renumbered
           (e.g. by PACEtomo). Every section must then have a unique DateTime that
-          parses with datetime_format.
+          parses with datetime_format. DateTime is local wall-clock time, so don't
+          use this for tilt series acquired across a summer/winter (daylight saving)
+          time change.
         from_schema: cdp-ingestion-config
         ifabsent: 'False'
         alias: acquisition_order_from_datetime
