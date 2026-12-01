@@ -69,7 +69,9 @@ annotations:
       is_visualization_default: true
       mask_label: 3
 collection_metadata:
-- sources:
+- metadata:
+    acquisition_order_from_datetime: true
+  sources:
   - source_glob:
       list_glob: Tilt_series_mdocs/{run_name}_vali.mrc.mdoc
 dataset_keyphotos:
