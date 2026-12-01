@@ -302,7 +302,7 @@ depositions:
 
 frames:
   - metadata:
-      dose_rate: float {tilt_series_dose_rate}
+      dose_rate: float {dose_rate}
       is_gain_corrected: false
     sources:
       - source_glob:
@@ -311,7 +311,9 @@ frames:
 gains:
   - sources:
       - source_glob:
-          list_glob: frames/{gain_date_folder}/{gain_file}
+          list_glob: frames/{date_folder}/{gain_file}
+          # cent5 has no gain_file in the run data map; without this the glob would match its frames folder
+          match_regex: '.*\.dm4$'
 
 rawtilts:
   - sources:
@@ -352,8 +354,8 @@ tiltseries:
       tilt_alignment_software: IMOD 4.1.1
       tilt_axis: float {tilt_axis}
       tilt_range:
-        max: float {tilt_series_max_tilt}
-        min: float {tilt_series_min_tilt}
+        max: float {tilt_range_max}
+        min: float {tilt_range_min}
       tilt_series_quality: int {tilt_series_quality}
       tilt_step: 2.0
       tilting_scheme: dose-symmetric
