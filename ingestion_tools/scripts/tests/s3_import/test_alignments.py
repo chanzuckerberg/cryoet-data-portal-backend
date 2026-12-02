@@ -1,5 +1,6 @@
 import json
 import os.path
+from copy import deepcopy
 from os.path import basename
 from typing import Callable
 
@@ -174,6 +175,68 @@ def test_alignment_import_item(
         "x_rotation_offset": -2.3,
     }
     validate_metadata(expected, output_prefix)
+
+
+@pytest.mark.parametrize(
+    "excluded_sections, run_data, expected_z_indices",
+    [
+        (None, None, [0, 1, 2]),  # not set
+        ("2", None, [0, 2]),  # literal, 1-based
+        ("1,3", None, [1]),
+        ("1-2", None, [2]),
+        ("{excluded_sections}", {"excluded_sections": "3"}, [0, 1]),  # from the run data map
+        ("{excluded_sections}", {"excluded_sections": ""}, [0, 1, 2]),  # empty run data map value excludes nothing
+    ],
+)
+def test_alignment_import_excluded_sections(
+    config_generator: Callable[[str], DepositionImportConfig],
+    s3_client: S3Client,
+    test_output_bucket: str,
+    excluded_sections: str | None,
+    run_data: dict | None,
+    expected_z_indices: list[int],
+) -> None:
+    config = config_generator("dataset1.yaml")
+    alignment_config = deepcopy(config.get_object_configs("alignment"))
+    if excluded_sections is not None:
+        alignment_config[0]["excluded_sections"] = excluded_sections
+    config._set_object_configs("alignment", alignment_config)
+    parents = get_parents(config)
+    run_name = parents.get("run").name
+    if run_data is not None:
+        config.run_data_map = {run_name: run_data}
+
+    for alignment in AlignmentImporter.finder(config, **parents):
+        alignment.import_item()
+        alignment.import_metadata()
+
+    key = os.path.join("output", parents.get("dataset").name, run_name, "Alignments", "100", "alignment_metadata.json")
+    actual = json.loads(get_data_from_s3(s3_client, test_output_bucket, key).read())
+    assert [psap["z_index"] for psap in actual["per_section_alignment_parameters"]] == expected_z_indices
+
+
+@pytest.mark.parametrize(
+    "excluded_sections, run_data",
+    [
+        ("0", None),  # not 1-based
+        ("{excluded_sections}", {"something_else": "1"}),  # template not resolvable
+    ],
+)
+def test_alignment_import_excluded_sections_invalid(
+    config_generator: Callable[[str], DepositionImportConfig],
+    excluded_sections: str,
+    run_data: dict | None,
+) -> None:
+    config = config_generator("dataset1.yaml")
+    alignment_config = deepcopy(config.get_object_configs("alignment"))
+    alignment_config[0]["excluded_sections"] = excluded_sections
+    config._set_object_configs("alignment", alignment_config)
+    parents = get_parents(config)
+    if run_data is not None:
+        config.run_data_map = {parents.get("run").name: run_data}
+
+    with pytest.raises(ValueError):
+        list(AlignmentImporter.finder(config, **parents))
 
 
 @pytest.mark.parametrize(

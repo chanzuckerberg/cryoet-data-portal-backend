@@ -4395,6 +4395,7 @@ class AlignmentEntity(ConfiguredBaseModel):
                        'TiltSeriesEntity',
                        'TomogramEntity',
                        'VoxelSpacingEntity']} })
+    excluded_sections: Optional[str] = Field(default=None, description="""Tilt-series sections left out of the alignment, as a 1-based IMOD-style list of ranges (e.g. \"1-5,57\"), like a tilt.com EXCLUDELIST. These sections get no per-section alignment parameters. Use it when the alignment files have placeholder rows for excluded views and no tilt.com. Can be read from the run data map (e.g. \"{excluded_sections}\"); an empty value excludes nothing.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AlignmentEntity']} })
 
 
 class AlignmentSource(StandardSource):

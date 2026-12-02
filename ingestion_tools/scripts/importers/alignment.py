@@ -1,5 +1,7 @@
 import os.path
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, Iterator, Optional
+
+from cryoet_alignment.io.imod.tilt import imod_range_to_list
 
 from common.alignment_converter import alignment_converter_factory
 from common.config import DepositionImportConfig
@@ -67,6 +69,38 @@ class AlignmentImporter(BaseFileImporter):
             self.parents,
             self.get_output_path(),
         )
+
+    @classmethod
+    def _finder_execution(
+        cls,
+        finder_configs: list[dict],
+        config: DepositionImportConfig,
+        **parents: dict[str, Any],
+    ) -> Iterator["AlignmentImporter"]:
+        # excluded_sections sits next to metadata/sources on the alignment entry, so attach it per entry.
+        for finder_config in finder_configs:
+            for item in super()._finder_execution([finder_config], config, **parents):
+                item.set_excluded_sections(finder_config.get("excluded_sections"))
+                yield item
+
+    def set_excluded_sections(self, excluded_sections: str | None) -> None:
+        """
+        Leaves the given tilt-series sections out of the per-section alignment parameters.
+        :param excluded_sections: 1-based IMOD-style ranges (e.g. "1-5,57"), optionally a run data map template.
+        """
+        if not excluded_sections:
+            return
+        run_name = self.parents["run"].name
+        try:
+            value = str(self.config.expand_string(run_name, excluded_sections)).strip()
+        except KeyError as e:
+            raise ValueError(f"Could not resolve excluded_sections {excluded_sections!r} for run {run_name}") from e
+        if "{" in value:
+            raise ValueError(f"Could not resolve excluded_sections {excluded_sections!r} for run {run_name}")
+        sections = imod_range_to_list(value)
+        if any(section < 1 for section in sections):
+            raise ValueError(f"excluded_sections are 1-based, got {value!r} for run {run_name}")
+        self.converter.excluded_sections = {section - 1 for section in sections}
 
     def import_metadata(self) -> None:
         if not self.is_import_allowed():

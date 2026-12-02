@@ -21,6 +21,8 @@ class BaseAlignmentConverter:
         self.config = config
         self.parents = parents
         self.output_prefix = output_prefix
+        # 0-based z indices of tilt-series sections left out of the alignment (see AlignmentEntity.excluded_sections)
+        self.excluded_sections: set[int] = set()
 
     def get_alignment_path(self) -> str | None:
         """
@@ -47,11 +49,15 @@ class BaseAlignmentConverter:
         """
         return []
 
+    def _without_excluded_sections(self, per_section_alignment_parameters: list[dict]) -> list[dict]:
+        return [psap for psap in per_section_alignment_parameters if psap["z_index"] not in self.excluded_sections]
+
     def _get_files_with_suffix(self, valid_suffixes: list[str]) -> str | None:
         for suffix in valid_suffixes:
             paths = self.config.fs.glob(os.path.join(self.output_prefix, f"*{suffix}"))
             if paths:
                 return paths[0]
+
 
 class IMODAlignmentConverter(BaseAlignmentConverter):
     def get_alignment_path(self) -> str | None:
@@ -99,7 +105,7 @@ class IMODAlignmentConverter(BaseAlignmentConverter):
 
         imod_ali = ImodAlignment(xf=xf, tlt=tlt, xtilt=xtilt, tiltcom=tiltcom, newstcom=newstcom)
         ali = Alignment.from_imod(imod_alignment=imod_ali)
-        return [psap.model_dump() for psap in ali.per_section_alignment_parameters]
+        return self._without_excluded_sections([psap.model_dump() for psap in ali.per_section_alignment_parameters])
 
 
 class AreTomo3AlignmentConverter(BaseAlignmentConverter):
@@ -113,7 +119,7 @@ class AreTomo3AlignmentConverter(BaseAlignmentConverter):
             aln = AreTomo3ALN.from_stream(file)
 
         ali = Alignment.from_aretomo3(aln=aln)
-        return [psap.model_dump() for psap in ali.per_section_alignment_parameters]
+        return self._without_excluded_sections([psap.model_dump() for psap in ali.per_section_alignment_parameters])
 
 
 def alignment_converter_factory(
