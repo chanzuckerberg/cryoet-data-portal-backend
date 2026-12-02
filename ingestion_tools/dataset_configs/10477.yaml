@@ -359,7 +359,7 @@ tiltseries:
       tilt_series_quality: int {tilt_series_quality}
       tilt_step: 2.0
       tilting_scheme: dose-symmetric
-      total_flux: 120
+      total_flux: float {total_flux}
     sources:
       - source_glob:
           list_glob: frames/{date_folder}/processing/{ts_name}.st
