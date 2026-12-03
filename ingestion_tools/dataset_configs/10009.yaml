@@ -361,7 +361,8 @@ standardization_config:
   run_data_map_file: run_data_map_vali.tsv
   source_prefix: Ben_C_rein
 tiltseries:
-- metadata:
+- excluded_sections: '{excluded_sections}'
+  metadata:
     acceleration_voltage: 300000
     camera:
       manufacturer: Gatan
