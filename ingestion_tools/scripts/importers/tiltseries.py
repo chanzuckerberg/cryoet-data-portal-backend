@@ -1,5 +1,5 @@
 import os.path
-from typing import Any
+from typing import Any, Iterator
 
 import pandas as pd
 from mdocfile.data_models import MdocSectionData
@@ -9,6 +9,7 @@ from common.ctf_converter import CTFInfo
 from common.finders import DefaultImporterFactory
 from common.id_helper import IdentifierHelper
 from common.metadata import TiltSeriesMetadata
+from common.sections import resolve_excluded_sections
 from importers.base_importer import VolumeImporter
 from importers.collection_metadata import CollectionMetadataImporter
 from importers.ctf import CtfImporter
@@ -70,6 +71,25 @@ class TiltSeriesImporter(VolumeImporter):
             allow_imports=allow_imports,
         )
         self.identifier = TiltSeriesIdentifierHelper.get_identifier(config, self.get_base_metadata(), self.parents)
+        # 0-based z indices of sections that get no per-section parameters (see TiltSeriesEntity.excluded_sections)
+        self.excluded_sections: set[int] = set()
+
+    @classmethod
+    def _finder_execution(
+        cls,
+        finder_configs: list[dict],
+        config: DepositionImportConfig,
+        **parents: dict[str, Any],
+    ) -> Iterator["TiltSeriesImporter"]:
+        # excluded_sections sits next to metadata/sources on the tilt series entry, so attach it per entry.
+        for finder_config in finder_configs:
+            for item in super()._finder_execution([finder_config], config, **parents):
+                item.excluded_sections = resolve_excluded_sections(
+                    config,
+                    item.parents["run"].name,
+                    finder_config.get("excluded_sections"),
+                )
+                yield item
 
     def import_item(self) -> None:
         if not self.is_import_allowed():
@@ -159,7 +179,11 @@ class PerSectionParameterGenerator:
         acquisition_orders = collection_md.get_acquisition_orders(mdoc_data)
         ctf_data = self._get_ctf_data()
         used_mdoc_indices: set[int] = set()
+        tiltseries = self.parents.get("tiltseries")
+        excluded_sections = getattr(tiltseries, "excluded_sections", set())
         for index, raw_angle in rawtlt["raw_tlt_angle"].items():
+            if index in excluded_sections:
+                continue
             mdoc_index = self._get_mdoc_index(raw_angle, mdoc_data, used_mdoc_indices)
             used_mdoc_indices.add(mdoc_index)
             ctf_entry = self._get_ctf_entry(index, ctf_data)

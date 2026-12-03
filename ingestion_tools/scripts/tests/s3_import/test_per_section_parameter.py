@@ -1,3 +1,4 @@
+from copy import deepcopy
 from types import SimpleNamespace
 
 import pytest
@@ -117,6 +118,37 @@ def test_psp_mdoc_rawtlt_mismatch(s3_fs: FileSystemApi, test_output_bucket: str,
 
     with pytest.raises(KeyError):
         psp_generator.get_data()
+
+
+@pytest.mark.parametrize(
+    "excluded_sections, run_data, expected_z_indices",
+    [
+        ("5", None, [0, 1, 2, 3]),  # the raw angle 6 has no mdoc entry
+        ("{excluded_sections}", {"excluded_sections": "5"}, [0, 1, 2, 3]),  # from the run data map
+        ("2,5", None, [0, 2, 3]),
+    ],
+)
+def test_psp_excluded_sections(
+    s3_fs: FileSystemApi,
+    test_output_bucket: str,
+    s3_client: S3Client,
+    excluded_sections: str,
+    run_data: dict | None,
+    expected_z_indices: list[int],
+) -> None:
+    """Sections listed in the tilt series' excluded_sections get no per-section parameters (and need no mdoc entry)."""
+    config = create_config(s3_fs, test_output_bucket, "tiltseries/invalid_mdoc_rawtlt.yaml")
+    tiltseries_config = deepcopy(config.get_object_configs("tiltseries"))
+    tiltseries_config[0]["excluded_sections"] = excluded_sections
+    config._set_object_configs("tiltseries", tiltseries_config)
+    if run_data is not None:
+        run_name = get_run_and_parents(config)["run"].name
+        config.run_data_map = {run_name: run_data}
+    parents = get_parents(config)
+    setup_psp_generator(config, parents)
+
+    actual = PerSectionParameterGenerator(config, parents).get_data()
+    assert [entry["z_index"] for entry in actual] == expected_z_indices
 
 
 def test_psp_no_ctf(

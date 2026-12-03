@@ -1,14 +1,13 @@
 import os.path
 from typing import TYPE_CHECKING, Any, Iterator, Optional
 
-from cryoet_alignment.io.imod.tilt import imod_range_to_list
-
 from common.alignment_converter import alignment_converter_factory
 from common.config import DepositionImportConfig
 from common.exceptions import TomogramNotFoundError
 from common.finders import MultiSourceFileFinder
 from common.id_helper import IdentifierHelper
 from common.metadata import AlignmentMetadata
+from common.sections import resolve_excluded_sections
 from importers.base_importer import BaseFileImporter
 from importers.tiltseries import TiltSeriesImporter
 from importers.voxel_spacing import VoxelSpacingImporter
@@ -88,19 +87,11 @@ class AlignmentImporter(BaseFileImporter):
         Leaves the given tilt-series sections out of the per-section alignment parameters.
         :param excluded_sections: 1-based IMOD-style ranges (e.g. "1-5,57"), optionally a run data map template.
         """
-        if not excluded_sections:
-            return
-        run_name = self.parents["run"].name
-        try:
-            value = str(self.config.expand_string(run_name, excluded_sections)).strip()
-        except KeyError as e:
-            raise ValueError(f"Could not resolve excluded_sections {excluded_sections!r} for run {run_name}") from e
-        if "{" in value:
-            raise ValueError(f"Could not resolve excluded_sections {excluded_sections!r} for run {run_name}")
-        sections = imod_range_to_list(value)
-        if any(section < 1 for section in sections):
-            raise ValueError(f"excluded_sections are 1-based, got {value!r} for run {run_name}")
-        self.converter.excluded_sections = {section - 1 for section in sections}
+        self.converter.excluded_sections = resolve_excluded_sections(
+            self.config,
+            self.parents["run"].name,
+            excluded_sections,
+        )
 
     def import_metadata(self) -> None:
         if not self.is_import_allowed():
