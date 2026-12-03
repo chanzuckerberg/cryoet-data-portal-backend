@@ -125,7 +125,6 @@ class TiltSeriesImporter(VolumeImporter):
 
 
 class PerSectionParameter:
-
     def __init__(self, index: int, mdoc_entry: MdocSectionData, frame_acquisition_order: int, ctf_entry: CTFInfo):
         self.z_index = index
         self.frame_acquisition_order = frame_acquisition_order
@@ -159,8 +158,10 @@ class PerSectionParameterGenerator:
         # Same source of truth as the frames metadata, so that frame_acquisition_order matches Frame.acquisition_order
         acquisition_orders = collection_md.get_acquisition_orders(mdoc_data)
         ctf_data = self._get_ctf_data()
+        used_mdoc_indices: set[int] = set()
         for index, raw_angle in rawtlt["raw_tlt_angle"].items():
-            mdoc_index = self._get_mdoc_index(round(raw_angle, self.TILT_ANGLE_DECIMAL_PLACES), mdoc_data)
+            mdoc_index = self._get_mdoc_index(raw_angle, mdoc_data, used_mdoc_indices)
+            used_mdoc_indices.add(mdoc_index)
             ctf_entry = self._get_ctf_entry(index, ctf_data)
             psp_section = PerSectionParameter(index, mdoc_data[mdoc_index], acquisition_orders[mdoc_index], ctf_entry)
             psp.append(psp_section.to_json())
@@ -204,8 +205,26 @@ class PerSectionParameterGenerator:
         return None
 
     @classmethod
-    def _get_mdoc_index(cls, tilt_angle: float, mdoc_data: list[MdocSectionData]) -> int:
-        for index, entry in enumerate(mdoc_data):
-            if round(entry.TiltAngle, cls.TILT_ANGLE_DECIMAL_PLACES) == tilt_angle:
-                return index
-        raise KeyError(f"No match for tiltangle {tilt_angle} in mdoc_data")
+    def _get_mdoc_index(
+        cls,
+        tilt_angle: float,
+        mdoc_data: list[MdocSectionData],
+        used_mdoc_indices: set[int] = frozenset(),
+    ) -> int:
+        """
+        The mdoc section for a raw tilt angle: equal when rounded, not already paired with another tilt-series section,
+        and the closest of those. Two tilts can round to the same value (e.g. one re-acquired at 47.9921 and 47.9931),
+        and taking the first match pairs both sections with one frame.
+        """
+        rounded = round(tilt_angle, cls.TILT_ANGLE_DECIMAL_PLACES)
+        matches = [
+            index
+            for index, entry in enumerate(mdoc_data)
+            if round(entry.TiltAngle, cls.TILT_ANGLE_DECIMAL_PLACES) == rounded
+        ]
+        unused = [index for index in matches if index not in used_mdoc_indices]
+        if not unused:
+            if matches:
+                raise KeyError(f"Tiltangle {rounded} matches only mdoc sections already paired with another section")
+            raise KeyError(f"No match for tiltangle {rounded} in mdoc_data")
+        return min(unused, key=lambda index: abs(mdoc_data[index].TiltAngle - tilt_angle))

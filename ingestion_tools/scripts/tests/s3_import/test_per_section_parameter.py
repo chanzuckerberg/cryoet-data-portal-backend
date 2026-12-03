@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 from importers.base_importer import BaseImporter
 from importers.collection_metadata import CollectionMetadataImporter
@@ -143,7 +145,10 @@ def test_psp_acquisition_order_from_datetime(s3_fs: FileSystemApi, test_output_b
     """With acquisition_order_from_datetime, an angle-sorted mdoc (ZValue = angle rank) gives the time-rank
     frame_acquisition_order, i.e. the same per-section parameters as the time-ordered mdoc."""
     config = create_config_with_mdoc(
-        s3_fs, test_output_bucket, "anglesorted", {"acquisition_order_from_datetime": True},
+        s3_fs,
+        test_output_bucket,
+        "anglesorted",
+        {"acquisition_order_from_datetime": True},
     )
     parents = get_parents(config)
     setup_psp_generator(config, parents)
@@ -160,3 +165,33 @@ def test_psp_angle_sorted_mdoc_defaults_to_zvalue(s3_fs: FileSystemApi, test_out
     actual = PerSectionParameterGenerator(config, parents).get_data()
     assert [entry["frame_acquisition_order"] for entry in actual] == [0, 1, 2, 3]
     assert [entry["raw_angle"] for entry in actual] == [entry["raw_angle"] for entry in expected_psp_output(True)]
+
+
+def _match_all(raw_angles: list[float], mdoc_angles: list[float]) -> list[int]:
+    mdoc_data = [SimpleNamespace(TiltAngle=angle) for angle in mdoc_angles]
+    used: set[int] = set()
+    out = []
+    for raw_angle in raw_angles:
+        index = PerSectionParameterGenerator._get_mdoc_index(raw_angle, mdoc_data, used)
+        used.add(index)
+        out.append(index)
+    return out
+
+
+@pytest.mark.parametrize(
+    "raw_angles, mdoc_angles, expected",
+    [
+        # a tilt re-acquired at nearly the same angle: both round to 47.99 (10009, run 10)
+        ([45.9919, 47.9921, 47.9931, 49.9934], [45.9919, 47.9921, 47.9931, 49.9934], [0, 1, 2, 3]),
+        ([47.9931, 47.9921], [47.9921, 47.9931], [1, 0]),
+        # rounded raw angles still pair with the closest unused section (the #515 close-angle case)
+        ([6.08, 6.088, -6.02, -5.99], [-6.016, -5.9944, 6.0833, 6.09], [2, 3, 0, 1]),
+    ],
+)
+def test_psp_mdoc_match_is_one_to_one(raw_angles: list[float], mdoc_angles: list[float], expected: list[int]) -> None:
+    assert _match_all(raw_angles, mdoc_angles) == expected
+
+
+def test_psp_mdoc_match_does_not_reuse_a_section() -> None:
+    with pytest.raises(KeyError, match="already paired"):
+        _match_all([47.9921, 47.9931], [47.9921, 50.0])
