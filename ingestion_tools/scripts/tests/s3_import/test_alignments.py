@@ -239,6 +239,34 @@ def test_alignment_import_excluded_sections_invalid(
         list(AlignmentImporter.finder(config, **parents))
 
 
+def test_alignment_import_imod_command_files(
+    config_generator: Callable[[str], DepositionImportConfig],
+    s3_client: S3Client,
+    test_output_bucket: str,
+) -> None:
+    """tilt.com and newst.com keep distinct names, and the tilt.com EXCLUDELIST still applies."""
+    config = config_generator("dataset1.yaml")
+    alignment_config = deepcopy(config.get_object_configs("alignment"))
+    alignment_config[0]["sources"][0]["source_multi_glob"]["list_globs"].append("alignments/imod_com/{run_name}/*.com")
+    config._set_object_configs("alignment", alignment_config)
+    parents = get_parents(config)
+    run_name = parents.get("run").name
+
+    for alignment in AlignmentImporter.finder(config, **parents):
+        alignment.import_item()
+        alignment.import_metadata()
+
+    prefix = os.path.join(parents.get("dataset").name, run_name, "Alignments", "100")
+    output_files = {basename(item) for item in list_dir(s3_client, test_output_bucket, os.path.join("output", prefix))}
+    assert {f"{run_name}_tilt.com", f"{run_name}_newst.com"} <= output_files
+    assert f"{run_name}.com" not in output_files
+    key = os.path.join("output", prefix, "alignment_metadata.json")
+    actual = json.loads(get_data_from_s3(s3_client, test_output_bucket, key).read())
+    assert f"{prefix}/{run_name}_tilt.com" in actual["files"]
+    assert f"{prefix}/{run_name}_newst.com" in actual["files"]
+    assert [psap["z_index"] for psap in actual["per_section_alignment_parameters"]] == [0, 2]  # EXCLUDELIST 2
+
+
 @pytest.mark.parametrize(
     "deposition_id, id_prefix",
     [

@@ -131,7 +131,13 @@ class AlignmentImporter(BaseFileImporter):
     def get_dest_filename(self, path: str) -> str | None:
         if not path:
             return None
-        return os.path.join(self.get_output_path(), self.parents["run"].name + os.path.splitext(path)[1])
+        run_name = self.parents["run"].name
+        stem, ext = os.path.splitext(os.path.basename(path))
+        if ext == ".com":
+            # IMOD command files are told apart by program (tilt.com, newst.com) and the converter finds them by that
+            # suffix, so keep it: {run}_tilt.com, {run}_newst.com. {run}.com would make them overwrite each other.
+            return os.path.join(self.get_output_path(), f"{run_name}_{stem.split('_')[-1]}{ext}")
+        return os.path.join(self.get_output_path(), run_name + ext)
 
     def get_extra_metadata(self) -> dict:
         extra_metadata = {
