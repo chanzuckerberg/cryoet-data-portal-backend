@@ -3,6 +3,11 @@ stack:
     apiv2:
       image:
         tag: sha-6bf551b
+      resources:
+        limits:
+          memory: "4Gi"
+        requests:
+          memory: "1Gi"
       initContainers:
         # Install cerbos policies where the cerbos sidecar can grab them.
         - name: install-cerbos-policies
