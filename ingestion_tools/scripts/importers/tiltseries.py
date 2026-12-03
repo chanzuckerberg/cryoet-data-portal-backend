@@ -1,5 +1,5 @@
 import os.path
-from typing import Any
+from typing import Any, Iterator
 
 import pandas as pd
 from mdocfile.data_models import MdocSectionData
@@ -9,6 +9,7 @@ from common.ctf_converter import CTFInfo
 from common.finders import DefaultImporterFactory
 from common.id_helper import IdentifierHelper
 from common.metadata import TiltSeriesMetadata
+from common.sections import resolve_excluded_sections
 from importers.base_importer import VolumeImporter
 from importers.collection_metadata import CollectionMetadataImporter
 from importers.ctf import CtfImporter
@@ -70,6 +71,25 @@ class TiltSeriesImporter(VolumeImporter):
             allow_imports=allow_imports,
         )
         self.identifier = TiltSeriesIdentifierHelper.get_identifier(config, self.get_base_metadata(), self.parents)
+        # 0-based z indices of sections that get no per-section parameters (see TiltSeriesEntity.excluded_sections)
+        self.excluded_sections: set[int] = set()
+
+    @classmethod
+    def _finder_execution(
+        cls,
+        finder_configs: list[dict],
+        config: DepositionImportConfig,
+        **parents: dict[str, Any],
+    ) -> Iterator["TiltSeriesImporter"]:
+        # excluded_sections sits next to metadata/sources on the tilt series entry, so attach it per entry.
+        for finder_config in finder_configs:
+            for item in super()._finder_execution([finder_config], config, **parents):
+                item.excluded_sections = resolve_excluded_sections(
+                    config,
+                    item.parents["run"].name,
+                    finder_config.get("excluded_sections"),
+                )
+                yield item
 
     def import_item(self) -> None:
         if not self.is_import_allowed():
@@ -125,10 +145,9 @@ class TiltSeriesImporter(VolumeImporter):
 
 
 class PerSectionParameter:
-
-    def __init__(self, index: int, mdoc_entry: MdocSectionData, ctf_entry: CTFInfo):
+    def __init__(self, index: int, mdoc_entry: MdocSectionData, frame_acquisition_order: int, ctf_entry: CTFInfo):
         self.z_index = index
-        self.frame_acquisition_order = mdoc_entry.ZValue
+        self.frame_acquisition_order = frame_acquisition_order
         self.raw_angle = mdoc_entry.TiltAngle
 
         self.astigmatic_angle = ctf_entry.azimuth if ctf_entry else None
@@ -154,12 +173,21 @@ class PerSectionParameterGenerator:
     def get_data(self) -> list[dict[str, str]]:
         psp = []
         rawtlt = self._get_raw_tlt()
-        mdoc_data = self._get_mdoc_data()
+        collection_md = CollectionMetadataImporter.get_importer(self.config, **self.parents)
+        mdoc_data = collection_md.get_output_data().section_data
+        # Same source of truth as the frames metadata, so that frame_acquisition_order matches Frame.acquisition_order
+        acquisition_orders = collection_md.get_acquisition_orders(mdoc_data)
         ctf_data = self._get_ctf_data()
+        used_mdoc_indices: set[int] = set()
+        tiltseries = self.parents.get("tiltseries")
+        excluded_sections = getattr(tiltseries, "excluded_sections", set())
         for index, raw_angle in rawtlt["raw_tlt_angle"].items():
-            mdoc_entry = self._get_mdoc_entry(round(raw_angle, self.TILT_ANGLE_DECIMAL_PLACES), mdoc_data)
+            if index in excluded_sections:
+                continue
+            mdoc_index = self._get_mdoc_index(raw_angle, mdoc_data, used_mdoc_indices)
+            used_mdoc_indices.add(mdoc_index)
             ctf_entry = self._get_ctf_entry(index, ctf_data)
-            psp_section = PerSectionParameter(index, mdoc_entry, ctf_entry)
+            psp_section = PerSectionParameter(index, mdoc_data[mdoc_index], acquisition_orders[mdoc_index], ctf_entry)
             psp.append(psp_section.to_json())
 
         return psp
@@ -200,13 +228,27 @@ class PerSectionParameterGenerator:
                 return entry
         return None
 
-    def _get_mdoc_data(self) -> list[MdocSectionData]:
-        collection_md = CollectionMetadataImporter.get_importer(self.config, **self.parents)
-        return collection_md.get_output_data().section_data
-
     @classmethod
-    def _get_mdoc_entry(cls, tilt_angle: float, mdoc_data: list[MdocSectionData]) -> MdocSectionData:
-        for entry in mdoc_data:
-            if round(entry.TiltAngle, cls.TILT_ANGLE_DECIMAL_PLACES) == tilt_angle:
-                return entry
-        raise KeyError(f"No match for tiltangle {tilt_angle} in mdoc_data")
+    def _get_mdoc_index(
+        cls,
+        tilt_angle: float,
+        mdoc_data: list[MdocSectionData],
+        used_mdoc_indices: set[int] = frozenset(),
+    ) -> int:
+        """
+        The mdoc section for a raw tilt angle: equal when rounded, not already paired with another tilt-series section,
+        and the closest of those. Two tilts can round to the same value (e.g. one re-acquired at 47.9921 and 47.9931),
+        and taking the first match pairs both sections with one frame.
+        """
+        rounded = round(tilt_angle, cls.TILT_ANGLE_DECIMAL_PLACES)
+        matches = [
+            index
+            for index, entry in enumerate(mdoc_data)
+            if round(entry.TiltAngle, cls.TILT_ANGLE_DECIMAL_PLACES) == rounded
+        ]
+        unused = [index for index in matches if index not in used_mdoc_indices]
+        if not unused:
+            if matches:
+                raise KeyError(f"Tiltangle {rounded} matches only mdoc sections already paired with another section")
+            raise KeyError(f"No match for tiltangle {rounded} in mdoc_data")
+        return min(unused, key=lambda index: abs(mdoc_data[index].TiltAngle - tilt_angle))
