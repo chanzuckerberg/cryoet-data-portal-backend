@@ -1,0 +1,472 @@
+alignments:
+- sources:
+  - destination_glob:
+      list_glob: '{run_output_path}/Alignments/100/alignment_metadata.json'
+      match_regex: .*
+      name_regex: (.*)
+annotations:
+- metadata:
+    annotation_ingest_id: proton-transporting-atp-synthase-complex-1
+    annotation_method: Mitochondrial ATP synthase was localized by GPU template matching in PyTom (150,000
+      particles picked with C2 symmetry), followed by 3D classification and refinement in RELION 4.0.1.
+      Coordinates and orientations are the filtered particle set used for the subtomogram average EMD-51802,
+      taken from the ChlamyAnnotations repository (RELION-3 STAR, unbinned 1.96 A).
+    annotation_object:
+      description: Mitochondrial ATP synthase
+      id: GO:0045259
+      name: proton-transporting ATP synthase complex
+    annotation_publications: 10.1016/j.molcel.2025.11.029, 10.1101/2024.12.28.630444, EMD-51802
+    annotation_software: PyTom, RELION
+    authors: &id001
+    - ORCID: 0009-0001-8002-7128
+      corresponding_author_status: false
+      name: Ron Kelley
+      primary_author_status: true
+    - ORCID: 0000-0003-2020-3561
+      corresponding_author_status: false
+      name: Sagar Khavnekar
+      primary_author_status: true
+    - ORCID: 0000-0003-4247-4303
+      corresponding_author_status: false
+      name: Ricardo D. Righetto
+      primary_author_status: true
+    - ORCID: 0000-0002-7025-7608
+      corresponding_author_status: false
+      name: Jessica Heebner
+      primary_author_status: true
+    - ORCID: 0000-0003-1756-6564
+      corresponding_author_status: false
+      name: Martin Obr
+      primary_author_status: true
+    - ORCID: 0000-0003-3554-780X
+      corresponding_author_status: false
+      name: Xianjun Zhang
+      primary_author_status: true
+    - ORCID: 0000-0002-6307-8441
+      corresponding_author_status: false
+      name: Saikat Chakraborty
+      primary_author_status: true
+    - ORCID: 0000-0002-9312-2108
+      corresponding_author_status: false
+      name: Grigory Tagiltsev
+      primary_author_status: true
+    - ORCID: 0000-0002-6080-839X
+      corresponding_author_status: false
+      name: Alicia K. Michael
+      primary_author_status: true
+    - ORCID: 0000-0002-2594-9058
+      corresponding_author_status: false
+      name: Sofie van Dorst
+      primary_author_status: true
+    - ORCID: 0000-0002-2251-3363
+      corresponding_author_status: false
+      name: Florent Waltz
+      primary_author_status: false
+    - ORCID: 0000-0002-0872-4527
+      corresponding_author_status: false
+      name: Caitlyn L. McCafferty
+      primary_author_status: false
+    - ORCID: 0000-0003-0698-7769
+      corresponding_author_status: false
+      name: Lorenz Lamm
+      primary_author_status: false
+    - ORCID: 0009-0005-5483-4566
+      corresponding_author_status: false
+      name: Simon Zufferey
+      primary_author_status: false
+    - ORCID: 0009-0006-8746-1222
+      corresponding_author_status: false
+      name: Philippe Van der Stappen
+      primary_author_status: false
+    - ORCID: 0000-0003-4978-8516
+      corresponding_author_status: false
+      name: Hugo van den Hoek
+      primary_author_status: false
+    - ORCID: 0000-0001-8898-2392
+      corresponding_author_status: false
+      name: Wojciech Wietrzynski
+      primary_author_status: false
+    - ORCID: 0000-0001-5206-1794
+      corresponding_author_status: false
+      name: Pavol Harar
+      primary_author_status: false
+    - ORCID: 0000-0003-2497-3010
+      corresponding_author_status: false
+      name: William Wan
+      primary_author_status: false
+    - ORCID: 0000-0003-3990-6910
+      corresponding_author_status: false
+      name: John A.G. Briggs
+      primary_author_status: false
+    - ORCID: 0000-0002-6402-8315
+      corresponding_author_status: false
+      name: Jürgen M. Plitzko
+      primary_author_status: false
+    - ORCID: 0000-0002-0941-4387
+      corresponding_author_status: true
+      name: Benjamin D. Engel
+      primary_author_status: false
+    - ORCID: 0000-0002-4480-5439
+      corresponding_author_status: true
+      name: Abhay Kotecha
+      primary_author_status: false
+    dates: &id002
+      deposition_date: '2026-12-01'
+      last_modified_date: '2026-12-01'
+      release_date: '2026-12-01'
+    is_curator_recommended: true
+    method_links:
+    - custom_name: ChlamyAnnotations repository (particle lists)
+      link: https://github.com/Chromatin-Structure-Rhythms-Lab/ChlamyAnnotations/tree/master/10.1101-2024.12.28.630444
+      link_type: other
+    - &id003
+      custom_name: RELION on GitHub
+      link: https://github.com/3dem/relion
+      link_type: source_code
+    method_type: hybrid
+    version: 1.0
+  sources:
+  - OrientedPoint:
+      binning: 4
+      file_format: relion3_star
+      glob_string: '{dataset_name}/{run_name}/atp.star'
+      is_visualization_default: true
+      order: xyz
+    parent_filters:
+      exclude:
+        run:
+        - ^01122021_BrnoKrios_arctis_lam1_pos4$
+        - ^01122021_BrnoKrios_arctis_lam2_pos10$
+        - ^02052022_BrnoKrios_Arctis_grid_hGIS_Position_58$
+        - ^02052022_BrnoKrios_Arctis_grid_hGIS_Position_61$
+        - ^02122021_BrnoKrios_Arctis_lam2_pos3$
+        - ^06042022_BrnoKrios_Arctis_grid5_Position_16$
+        - ^06042022_BrnoKrios_Arctis_grid5_Position_17$
+        - ^06042022_BrnoKrios_Arctis_grid7_Position_19$
+        - ^06042022_BrnoKrios_Arctis_grid7_Position_24$
+        - ^06042022_BrnoKrios_Arctis_grid7_Position_28$
+        - ^06042022_BrnoKrios_Arctis_grid7_Position_29$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_13$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_22$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_23$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_26$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_28$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_29$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_30$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_32$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_38$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_43$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_7$
+        - ^13072022_BrnoKrios_Arctis_p3ar_grid_Position_2$
+        - ^14042022_BrnoKrios_Arctis_grid5_Position_1$
+        - ^14042022_BrnoKrios_Arctis_grid5_Position_15$
+        - ^14042022_BrnoKrios_Arctis_grid5_Position_17$
+        - ^14042022_BrnoKrios_Arctis_grid5_Position_3$
+        - ^14042022_BrnoKrios_Arctis_grid5_Position_30$
+        - ^14042022_BrnoKrios_Arctis_grid5_Position_34$
+        - ^14072022_BrnoKrios_Arctis_p3ar_grid_Position_14$
+        - ^14072022_BrnoKrios_Arctis_p3ar_grid_Position_2$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_11$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_23$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_25$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_58$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_64$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_7$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_73$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_74$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_76$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_77$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_85$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_102$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_114$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_14$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_39$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_40$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_65$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_86$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_10$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_13$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_15$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_28$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_47$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_54$
+- metadata:
+    annotation_ingest_id: clathrin-complex-1
+    annotation_method: Clathrin was localized by template matching (initial particle search reported as
+      'template matching with Python 0.3.1', reference EMD-0122) and refined in RELION 3.0. Coordinates
+      and orientations are the filtered particle set used for the subtomogram average EMD-51789, taken
+      from the ChlamyAnnotations repository (RELION-3 STAR, unbinned 1.96 A).
+    annotation_object:
+      id: GO:0071439
+      name: clathrin complex
+    annotation_publications: 10.1016/j.molcel.2025.11.029, 10.1101/2024.12.28.630444, EMD-51789
+    annotation_software: RELION
+    authors: *id001
+    dates: *id002
+    is_curator_recommended: true
+    method_links:
+    - custom_name: ChlamyAnnotations repository (particle lists)
+      link: https://github.com/Chromatin-Structure-Rhythms-Lab/ChlamyAnnotations/tree/master/10.1101-2024.12.28.630444
+      link_type: other
+    - *id003
+    method_type: automated
+    version: 1.0
+  sources:
+  - OrientedPoint:
+      binning: 4
+      file_format: relion3_star
+      glob_string: '{dataset_name}/{run_name}/clathrin.star'
+      is_visualization_default: true
+      order: xyz
+- metadata:
+    annotation_ingest_id: microtubule-1
+    annotation_method: Microtubules were localized by template matching in Amira and extracted with STOPGAP
+      0.7.0, followed by 3D classification and refinement in RELION 4.0.1. Coordinates and orientations
+      are the filtered particle set used for the subtomogram average EMD-51804, taken from the ChlamyAnnotations
+      repository (RELION-3 STAR, unbinned 1.96 A).
+    annotation_object:
+      id: GO:0005874
+      name: microtubule
+    annotation_publications: 10.1016/j.molcel.2025.11.029, 10.1101/2024.12.28.630444, EMD-51804
+    annotation_software: Amira, STOPGAP, RELION
+    authors: *id001
+    dates: *id002
+    is_curator_recommended: true
+    method_links:
+    - custom_name: ChlamyAnnotations repository (particle lists)
+      link: https://github.com/Chromatin-Structure-Rhythms-Lab/ChlamyAnnotations/tree/master/10.1101-2024.12.28.630444
+      link_type: other
+    - &id004
+      custom_name: STOPGAP on GitHub
+      link: https://github.com/wan-lab-vanderbilt/STOPGAP
+      link_type: source_code
+    - *id003
+    method_type: hybrid
+    version: 1.0
+  sources:
+  - OrientedPoint:
+      binning: 4
+      file_format: relion3_star
+      glob_string: '{dataset_name}/{run_name}/microtubule.star'
+      is_visualization_default: true
+      order: xyz
+    parent_filters:
+      exclude:
+        run:
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_38$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_13$
+- metadata:
+    annotation_ingest_id: nucleosome-1
+    annotation_method: Nucleosomes were localized by template matching with STOPGAP 0.7.1 and pytom-match-pick
+      0.5.0 within nucleoplasm masks (10.5281/zenodo.16619468), classified in RELION 3.1.4 (4 classes)
+      and refined in M (Warp 1.0.9). Coordinates and orientations are the filtered particle set used for
+      the subtomogram average EMD-19906, taken from the ChlamyAnnotations repository (RELION-3 STAR, unbinned
+      1.96 A).
+    annotation_object:
+      id: GO:0000786
+      name: nucleosome
+    annotation_publications: 10.1016/j.molcel.2025.11.029, 10.1101/2024.12.28.630444, EMD-19906
+    annotation_software: STOPGAP, pytom-match-pick, RELION, Warp/M
+    authors: *id001
+    dates: *id002
+    is_curator_recommended: true
+    method_links:
+    - custom_name: ChlamyAnnotations repository (particle lists)
+      link: https://github.com/Chromatin-Structure-Rhythms-Lab/ChlamyAnnotations/tree/master/10.1101-2024.12.28.630444
+      link_type: other
+    - *id004
+    - custom_name: pytom-match-pick on GitHub
+      link: https://github.com/SBC-Utrecht/pytom-match-pick
+      link_type: source_code
+    - *id003
+    - &id005
+      custom_name: Warp/M on GitHub
+      link: https://github.com/warpem/warp
+      link_type: source_code
+    method_type: hybrid
+    version: 1.0
+  sources:
+  - OrientedPoint:
+      binning: 4
+      file_format: relion3_star
+      glob_string: '{dataset_name}/{run_name}/nucleosome.star'
+      is_visualization_default: true
+      order: xyz
+    parent_filters:
+      exclude:
+        run:
+        - ^01122021_BrnoKrios_arctis_lam1_pos5$
+        - ^02052022_BrnoKrios_Arctis_grid_hGIS_Position_70$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_15$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_16$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_35$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_27$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_33$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_46$
+- metadata:
+    annotation_ingest_id: photosystem-ii-1
+    annotation_method: Photosystem II was localized by AI voxel-based segmentation with initial angles
+      assigned with MemBrain, classified in STOPGAP 0.7.1 (4 classes) and refined in RELION 4.0.1 with
+      C2 symmetry. Coordinates and orientations are the filtered particle set used for the subtomogram
+      average EMD-51731, taken from the ChlamyAnnotations repository (RELION-3 STAR, unbinned 1.96 A).
+    annotation_object:
+      id: GO:0009523
+      name: photosystem II
+    annotation_publications: 10.1016/j.molcel.2025.11.029, 10.1101/2024.12.28.630444, EMD-51731
+    annotation_software: MemBrain, STOPGAP, RELION
+    authors: *id001
+    dates: *id002
+    is_curator_recommended: true
+    method_links:
+    - custom_name: ChlamyAnnotations repository (particle lists)
+      link: https://github.com/Chromatin-Structure-Rhythms-Lab/ChlamyAnnotations/tree/master/10.1101-2024.12.28.630444
+      link_type: other
+    - custom_name: MemBrain on GitHub
+      link: https://github.com/CellArchLab/MemBrain
+      link_type: source_code
+    - *id004
+    - *id003
+    method_type: hybrid
+    version: 1.0
+  sources:
+  - OrientedPoint:
+      binning: 4
+      file_format: relion3_star
+      glob_string: '{dataset_name}/{run_name}/ps2.star'
+      is_visualization_default: true
+      order: xyz
+    parent_filters:
+      exclude:
+        run:
+        - ^02052022_BrnoKrios_Arctis_grid_hGIS_Position_31$
+        - ^06042022_BrnoKrios_Arctis_grid7_Position_29$
+        - ^08042022_BrnoKrios_Arctis_grid3_Position_16$
+        - ^08042022_BrnoKrios_Arctis_grid5_gistest_Position_4$
+        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_37$
+        - ^13072022_BrnoKrios_Arctis_p3ar_grid_Position_2$
+        - ^14072022_BrnoKrios_Arctis_p3ar_grid_Position_7$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_2$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_49$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_20$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_68$
+- metadata:
+    annotation_ingest_id: ribulose-bisphosphate-carboxylase-complex-1
+    annotation_method: RuBisCO was localized with STOPGAP 0.7.3 and refined in RELION 3.0. Coordinates
+      and orientations are the filtered particle set used for the subtomogram average EMD-51848, taken
+      from the ChlamyAnnotations repository (RELION-3 STAR, unbinned 1.96 A).
+    annotation_object:
+      id: GO:0048492
+      name: ribulose bisphosphate carboxylase complex
+    annotation_publications: 10.1016/j.molcel.2025.11.029, 10.1101/2024.12.28.630444, EMD-51848
+    annotation_software: STOPGAP, RELION
+    authors: *id001
+    dates: *id002
+    is_curator_recommended: true
+    method_links:
+    - custom_name: ChlamyAnnotations repository (particle lists)
+      link: https://github.com/Chromatin-Structure-Rhythms-Lab/ChlamyAnnotations/tree/master/10.1101-2024.12.28.630444
+      link_type: other
+    - *id004
+    - *id003
+    method_type: automated
+    version: 1.0
+  sources:
+  - OrientedPoint:
+      binning: 4
+      file_format: relion3_star
+      glob_string: '{dataset_name}/{run_name}/rubisco.star'
+      is_visualization_default: true
+      order: xyz
+    parent_filters:
+      exclude:
+        run:
+        - ^01122021_BrnoKrios_arctis_lam3_pos27$
+        - ^02052022_BrnoKrios_Arctis_grid_hGIS_Position_1$
+        - ^15042022_BrnoKrios_Arctis_grid9_Position_47$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_101$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_113$
+        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_18$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_3$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_8$
+        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_9$
+- metadata:
+    annotation_ingest_id: cytosolic-ribosome-1
+    annotation_method: 80S ribosomes were localized with STOPGAP 0.7.1, refined in RELION 3.0 and reconstructed
+      in M (WarpTools 2). Coordinates and orientations are the filtered particle set used for the subtomogram
+      average EMD-51847, taken from the ChlamyAnnotations repository (RELION-3 STAR, unbinned 1.96 A).
+    annotation_object:
+      description: 80S ribosome
+      id: GO:0022626
+      name: cytosolic ribosome
+    annotation_publications: 10.1016/j.molcel.2025.11.029, 10.1101/2024.12.28.630444, EMD-51847
+    annotation_software: STOPGAP, RELION, Warp/M
+    authors: *id001
+    dates: *id002
+    is_curator_recommended: true
+    method_links:
+    - custom_name: ChlamyAnnotations repository (particle lists)
+      link: https://github.com/Chromatin-Structure-Rhythms-Lab/ChlamyAnnotations/tree/master/10.1101-2024.12.28.630444
+      link_type: other
+    - *id004
+    - *id003
+    - *id005
+    method_type: automated
+    version: 1.0
+  sources:
+  - OrientedPoint:
+      binning: 4
+      file_format: relion3_star
+      glob_string: '{dataset_name}/{run_name}/ribosome80s.star'
+      is_visualization_default: true
+      order: xyz
+datasets:
+- sources:
+  - source_glob:
+      list_glob: 1030?
+      match_regex: .*
+      name_regex: (.*)
+depositions:
+- metadata:
+    authors: *id001
+    cross_references:
+      publications: 10.1016/j.molcel.2025.11.029, 10.1101/2024.12.28.630444
+      related_database_entries: EMPIAR-11830, EMD-51802, EMD-51789, EMD-51804, EMD-19906, EMD-51731, EMD-51848,
+        EMD-51847
+    dates: *id002
+    deposition_description: Final particle sets of seven macromolecular complexes - mitochondrial ATP
+      synthase, clathrin, microtubules, nucleosomes, photosystem II, RuBisCO and 80S ribosomes - used
+      for the subtomogram averages of 'Toward community-driven visual proteomics with large-scale cryo-electron
+      tomography of Chlamydomonas reinhardtii' (processing details per set from the EMDB entries). The
+      particle lists were obtained from the ChlamyAnnotations GitHub repository (RELION-3 STAR files,
+      unbinned 1.96 A) and split per tomogram; 6 photosystem II particles whose centers lie outside the
+      deposited tomogram volumes were omitted. EMPIAR-11830 replaced the cryo-CARE reconstructions of
+      tomograms 1-712 in February 2025 because they did not match the deposited tilt-series alignments.
+      The ATP synthase, photosystem II, RuBisCO, nucleosome and microtubule particle sets are registered
+      to the superseded reconstructions, so on those tomograms they are included only where the volume
+      did not change; the 80S ribosome and clathrin sets match the corrected volumes and are included
+      throughout.
+    deposition_identifier: 10372
+    deposition_title: Subtomogram averaging particle sets from large-scale cryo-ET visual proteomics of
+      Chlamydomonas reinhardtii
+    deposition_types:
+    - annotation
+  sources:
+  - literal:
+      value:
+      - 10372
+runs:
+- sources:
+  - source_glob:
+      list_glob: '{dataset_name}/*'
+      match_regex: .*
+      name_regex: (.*)
+standardization_config:
+  deposition_id: 10372
+  source_prefix: ChlamyAnnotations/10.1101-2024.12.28.630444/
+version: 1.3.0
+voxel_spacings:
+- sources:
+  - destination_glob:
+      list_glob: '{run_output_path}/Reconstructions/VoxelSpacing*'
+      match_regex: .*
+      name_regex: VoxelSpacing(.*)
