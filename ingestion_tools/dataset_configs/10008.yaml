@@ -1,5 +1,6 @@
 alignments:
-- metadata:
+- excluded_sections: '{excluded_sections}'
+  metadata:
     format: IMOD
     method_type: fiducial_based
   sources:
