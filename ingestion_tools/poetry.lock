@@ -1926,14 +1926,14 @@ files = [
 
 [[package]]
 name = "cryoet-alignment"
-version = "0.0.10"
+version = "0.3.1"
 description = "Alignment format conversion for cryoET."
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
 files = [
-    {file = "cryoet_alignment-0.0.10-py3-none-any.whl", hash = "sha256:aea4283366abea49035c8c2977fc4e79c3afa42cc9393af9ffd09f73e9c87a4a"},
-    {file = "cryoet_alignment-0.0.10.tar.gz", hash = "sha256:ab5e2ae5f2319ec551853e28e861076961172b5b0516652b67d87eedc7bfba45"},
+    {file = "cryoet_alignment-0.3.1-py3-none-any.whl", hash = "sha256:38a2950ba24fa624a307e073bcafd49f001e35bababd4a517ec21026b43a0d19"},
+    {file = "cryoet_alignment-0.3.1.tar.gz", hash = "sha256:37a44e71203b1bbe28093c32b6542e52fd48a60052cdbdd9ef7161d8271b2659"},
 ]
 
 [package.dependencies]
@@ -1941,10 +1941,12 @@ click = "*"
 cryoet-data-portal = ">=4.3.1"
 fsspec = ">=2024.6.0"
 mrcfile = "*"
-numpy = "<2"
+numpy = "*"
 pandas = "*"
 pydantic = ">=2"
+pyyaml = "*"
 s3fs = "*"
+starfile = ">=0.5"
 
 [package.extras]
 cdp = ["cryoet-data-portal (>=4.3.1)", "zarr"]
@@ -5456,7 +5458,7 @@ files = [
 
 [package.dependencies]
 numpy = [
-    {version = ">=1.23.5", markers = "python_version == \"3.11\""},
+    {version = ">=1.23.5", markers = "python_version >= \"3.11\""},
     {version = ">=1.26.0", markers = "python_version >= \"3.12\""},
 ]
 
@@ -9076,4 +9078,4 @@ cffi = ["cffi (>=1.17,<2.0) ; platform_python_implementation != \"PyPy\" and pyt
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.11"
-content-hash = "f2240696d32c4ec4985989a16d8cfd3e60bdc252a89b0a179937ecc5b95333d0"
+content-hash = "14da10b8dd2ae49737fab9d0965f5a1a3e2a6863cf91f30393f14c78a49584ea"
