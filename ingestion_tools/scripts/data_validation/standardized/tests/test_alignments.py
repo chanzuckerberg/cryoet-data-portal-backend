@@ -1,3 +1,4 @@
+import json
 import re
 from typing import Dict, List
 
@@ -10,6 +11,8 @@ from data_validation.shared.helper.tiltseries_helper import (
     angular_difference,
     assert_angle_in_valid_range,
 )
+
+from common.fs import FileSystemApi
 
 
 def matrix_to_angle(matrix: list[list[float]]) -> float:
@@ -111,5 +114,19 @@ class TestAlignments:
         for in_plane_rotation in in_plane_rotations:
             assert_angle_in_valid_range(in_plane_rotation, "Alignment in_plane_rotation angle")
         assert all(angular_difference(in_plane_rotation, mdoc_tilt_axis_angle) <= 10 for in_plane_rotation in in_plane_rotations), f"Mdoc tilt axis angle {mdoc_tilt_axis_angle} does not match all alignment metadata in_plane_rotation angles within +/- 10 degrees: {in_plane_rotations}"
+
+    @allure.title("Alignment: refers to the full tilt series of its deposition, if the run has one.")
+    def test_tiltseries_is_full(self, alignment_tiltseries_metadata: Dict, run_dir: str, filesystem: FileSystemApi):
+        if (alignment_tiltseries_metadata.get("frame_subset") or "full") == "full":
+            return
+        deposition_id = alignment_tiltseries_metadata.get("deposition_id")
+        for file in filesystem.glob(f"{run_dir}/TiltSeries/*/tiltseries_metadata.json"):
+            with filesystem.open(file, "r") as f:
+                metadata = json.load(f)
+            if metadata.get("deposition_id") == deposition_id and (metadata.get("frame_subset") or "full") == "full":
+                pytest.fail(
+                    f"Alignment refers to a {alignment_tiltseries_metadata['frame_subset']} tilt series, but the full "
+                    f"tilt series {file} exists.",
+                )
 
     ### END Tiltseries consistency tests ###

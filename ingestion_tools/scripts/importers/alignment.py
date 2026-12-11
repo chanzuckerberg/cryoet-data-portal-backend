@@ -143,9 +143,9 @@ class AlignmentImporter(BaseFileImporter):
         return None
 
     def get_tiltseries_path(self) -> str | None:
-        for ts in TiltSeriesImporter.finder(self.config, **self.parents):
-            return ts.get_metadata_path()
-        return None
+        # A run can have several tilt series (one per frame subset); the alignment belongs to the full one.
+        ts = TiltSeriesImporter.get_primary(self.config, **self.parents)
+        return ts.get_metadata_path() if ts else None
 
     @classmethod
     def get_default_config(cls) -> list[dict]:

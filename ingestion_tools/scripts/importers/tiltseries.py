@@ -15,6 +15,13 @@ from importers.ctf import CtfImporter
 from importers.frame import FrameImporter
 from importers.rawtilt import RawTiltImporter
 
+FRAME_SUBSET_FULL = "full"
+
+
+def get_frame_subset(metadata: dict[str, Any]) -> str:
+    """Frame subset of a tilt series (full, even or odd) from its config or output metadata; absent means full."""
+    return str(metadata.get("frame_subset") or FRAME_SUBSET_FULL)
+
 
 class TiltSeriesIdentifierHelper(IdentifierHelper):
     @classmethod
@@ -36,12 +43,16 @@ class TiltSeriesIdentifierHelper(IdentifierHelper):
         *args,
         **kwargs,
     ) -> str:
-        return "-".join(
-            [
-                container_key,
-                str(metadata.get("deposition_id", int(parents["deposition"].name))),
-            ],
-        )
+        key = [
+            container_key,
+            str(metadata.get("deposition_id", int(parents["deposition"].name))),
+        ]
+        # A run can hold one tilt series per frame subset (e.g. full and even frame sums). The subset is only part of
+        # the key when it isn't "full", so tilt series written before frame subsets existed keep their identifiers.
+        frame_subset = get_frame_subset(metadata)
+        if frame_subset != FRAME_SUBSET_FULL:
+            key.append(frame_subset)
+        return "-".join(key)
 
 
 class TiltSeriesImporter(VolumeImporter):
@@ -71,10 +82,47 @@ class TiltSeriesImporter(VolumeImporter):
         )
         self.identifier = TiltSeriesIdentifierHelper.get_identifier(config, self.get_base_metadata(), self.parents)
 
+    # Output directory -> source path of the tilt series written there in this process, see _claim_output.
+    claimed_outputs: dict[str, str] = {}
+
+    def get_frame_subset(self) -> str:
+        return get_frame_subset(self.get_base_metadata())
+
+    def is_primary(self) -> bool:
+        return self.get_frame_subset() == FRAME_SUBSET_FULL
+
+    @classmethod
+    def get_primary(cls, config: DepositionImportConfig, **parents) -> "TiltSeriesImporter | None":
+        """
+        The tilt series that alignments of the run refer to: the full (all-frames) tilt series, or the first one found
+        if the run has no full tilt series.
+        """
+        first = None
+        for tiltseries in cls.finder(config, **parents):
+            if tiltseries.is_primary():
+                return tiltseries
+            first = first or tiltseries
+        return first
+
+    def _claim_output(self) -> None:
+        """
+        Fails if another source was already written to this tilt series' output directory, e.g. when a run has two tilt
+        series with the same frame subset, or one source glob matches several files.
+        """
+        output_dir = os.path.dirname(self.get_metadata_path())
+        claimed_by = self.claimed_outputs.setdefault(output_dir, self.volume_filename)
+        if claimed_by != self.volume_filename:
+            raise ValueError(
+                f"Tilt series {self.volume_filename} and {claimed_by} both resolve to {output_dir}. A run can have at "
+                "most one tilt series per frame_subset (full, even, odd); set frame_subset in the config to tell them "
+                "apart.",
+            )
+
     def import_item(self) -> None:
         if not self.is_import_allowed():
             print(f"Skipping import of {self.name}")
             return
+        self._claim_output()
         # With --dca the cryoET storage profile fixes the tilt-series layout (one shard per tilt image of [1, 128, 128]
         # chunks, Fourier-cropped levels in y and x only); otherwise Zarr v2 as before.
         _ = self.scale_mrcfile(
@@ -97,6 +145,7 @@ class TiltSeriesImporter(VolumeImporter):
         if not self.is_import_allowed():
             print(f"Skipping import of {self.name} metadata")
             return
+        self._claim_output()
         dest_ts_metadata = self.get_metadata_path()
         merge_data = self.load_extra_metadata()
         merge_data["frames_count"] = self.get_frames_count()
