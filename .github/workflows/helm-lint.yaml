@@ -32,3 +32,10 @@ jobs:
         with:
           chart_path: .infra/staging
           values_files: ../common.yaml,./values.yaml
+  lint-ingestion-pr-worker-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: chanzuckerberg/github-actions/.github/actions/helm-lint@v6
+        with:
+          chart_path: ingestion_tools/scripts/ingestion_pr/.infra/staging
+          values_files: ../common.yaml,./values.yaml

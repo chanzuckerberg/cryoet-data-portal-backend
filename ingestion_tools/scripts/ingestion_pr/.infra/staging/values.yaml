@@ -1,0 +1,8 @@
+stack:
+  services:
+    ingestion-pr-worker:
+      image:
+        tag: sha-0000000
+      serviceAccount:
+        annotations:
+          eks.amazonaws.com/role-arn: arn:aws:iam::908710317728:role/cryoetportal-ingestion-promoter-worker

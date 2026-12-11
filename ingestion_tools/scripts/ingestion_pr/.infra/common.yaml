@@ -1,0 +1,41 @@
+# Standalone Argus app for the ingestion-PR worker.
+# QUEUE_URL, RESERVATIONS_BUCKET, and GITHUB_SECRET_ID are set per-env via `argus set secret`;
+# the IRSA role ARN lives in the env values.yaml (it's a ServiceAccount annotation, not an env var).
+stack:
+  global:
+    autoscaling:
+      enabled: false  # chart default is true -> would create an HPA and ignore replicaCount
+    ingress:
+      enabled: false  # chart default is true -> would render an nginx Ingress for chart-example.local
+    env:
+      - name: AWS_REGION
+        value: us-west-2
+      - name: GITHUB_REPOSITORY
+        value: chanzuckerberg/cryoet-data-portal-backend
+      - name: DRY_RUN  # safe default; flip to "false" per-env (deliberately) to open real PRs
+        value: "true"
+  services:
+    ingestion-pr-worker:
+      replicaCount: 1
+      strategy:
+        type: Recreate  # singleton — avoid two pods double-processing a message on rollout
+      gateway:
+        enabled: false
+      image:
+        repository: 533267185808.dkr.ecr.us-west-2.amazonaws.com/core-platform/cryoet-data-portal-backend/ingestion_tools/scripts/ingestion_pr/ingestion-pr-worker
+      serviceAccount:
+        create: true
+        name: ingestion-promoter-worker  # must match the IRSA role's trust policy in cryoet-infra
+      livenessProbe:
+        exec:
+          command: ["true"]
+      readinessProbe:
+        exec:
+          command: ["true"]
+      resources:
+        requests:
+          cpu: "50m"
+          memory: "128Mi"
+        limits:
+          cpu: "500m"
+          memory: "512Mi"
