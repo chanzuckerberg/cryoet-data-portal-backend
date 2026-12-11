@@ -1,0 +1,47 @@
+name: Docker Build Ingestion-PR Worker
+
+# Builds the ingestion-pr-worker image and commits the sha tag to the PR branch.
+# argus_root scopes manifest-update to this worker's own .infra, so it never touches apiv2's values.
+on:
+  pull_request:
+    types: [ opened, synchronize ]
+    paths:
+      - 'ingestion_tools/scripts/ingestion_pr/**'
+      - '!ingestion_tools/scripts/ingestion_pr/.infra/**'
+      - '.github/workflows/docker-build-ingestion-pr-worker.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Minimal GITHUB_TOKEN scopes for argus-docker-build@v6 (OIDC build + manifest-update's PR comment).
+# The sha-tag commit is pushed by the app token from `secrets: inherit`, so contents stays read.
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  worker_argus_builder:
+    uses: chanzuckerberg/github-actions/.github/workflows/argus-docker-build.yaml@v6
+    secrets: inherit
+    if: github.event.sender.type != 'Bot'
+    with:
+      envs: staging
+      force_update_manifests: true
+      images: |
+        {
+          "ingestion-pr-worker": {
+            "context": "ingestion_tools/scripts/ingestion_pr",
+            "dockerfile": "ingestion_tools/scripts/ingestion_pr/Dockerfile",
+            "argus_root": "ingestion_tools/scripts/ingestion_pr",
+            "path_filters": [
+              [
+                "ingestion_tools/scripts/ingestion_pr/**",
+                "!ingestion_tools/scripts/ingestion_pr/.infra/**"
+              ],
+              ".github/workflows/docker-build-ingestion-pr-worker.yaml"
+            ]
+          }
+        }
