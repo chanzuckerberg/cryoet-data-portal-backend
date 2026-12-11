@@ -93,6 +93,13 @@ class tiltseries_microscope_manufacturer_enum(enum.StrEnum):
 
 
 @strawberry.enum
+class tiltseries_frame_subset_enum(enum.StrEnum):
+    full = "full"
+    even = "even"
+    odd = "odd"
+
+
+@strawberry.enum
 class fiducial_alignment_status_enum(enum.StrEnum):
     FIDUCIAL = "FIDUCIAL"
     NON_FIDUCIAL = "NON_FIDUCIAL"

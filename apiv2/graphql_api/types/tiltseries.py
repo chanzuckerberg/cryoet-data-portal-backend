@@ -27,7 +27,7 @@ from sqlalchemy.engine.row import RowMapping
 from sqlalchemy.ext.asyncio import AsyncSession
 from strawberry import relay
 from strawberry.types import Info
-from support.enums import tiltseries_microscope_manufacturer_enum
+from support.enums import tiltseries_frame_subset_enum, tiltseries_microscope_manufacturer_enum
 from support.limit_offset import LimitOffsetClause
 from typing_extensions import TypedDict
 from validators.tiltseries import TiltseriesCreateInputValidator, TiltseriesUpdateInputValidator
@@ -282,6 +282,7 @@ class TiltseriesWhereClause(TypedDict):
     size_x: Optional[IntComparators] | None
     size_y: Optional[IntComparators] | None
     size_z: Optional[IntComparators] | None
+    frame_subset: Optional[EnumComparators[tiltseries_frame_subset_enum]] | None
     id: Optional[IntComparators] | None
 
 
@@ -329,6 +330,7 @@ class TiltseriesOrderByClause(TypedDict):
     size_x: Optional[orderBy] | None
     size_y: Optional[orderBy] | None
     size_z: Optional[orderBy] | None
+    frame_subset: Optional[orderBy] | None
     id: Optional[orderBy] | None
 
 
@@ -425,6 +427,9 @@ class Tiltseries(EntityInterface):
     size_x: Optional[int] = strawberry.field(description="Number of pixels in the 3D data fast axis", default=None)
     size_y: Optional[int] = strawberry.field(description="Number of pixels in the 3D data medium axis", default=None)
     size_z: Optional[int] = strawberry.field(description="Number of pixels in the 3D data slow axis", default=None)
+    frame_subset: tiltseries_frame_subset_enum = strawberry.field(
+        description="Subset of movie frames summed into this tilt series (full = all frames, even/odd = frame subsets for denoising)",
+    )
     id: int = strawberry.field(description="Numeric identifier (May change!)")
 
 
@@ -553,6 +558,7 @@ class TiltseriesCountColumns(enum.Enum):
     sizeX = "size_x"
     sizeY = "size_y"
     sizeZ = "size_z"
+    frameSubset = "frame_subset"
     id = "id"
 
 
@@ -687,6 +693,9 @@ class TiltseriesCreateInput:
     size_x: Optional[int] = strawberry.field(description="Number of pixels in the 3D data fast axis", default=None)
     size_y: Optional[int] = strawberry.field(description="Number of pixels in the 3D data medium axis", default=None)
     size_z: Optional[int] = strawberry.field(description="Number of pixels in the 3D data slow axis", default=None)
+    frame_subset: tiltseries_frame_subset_enum = strawberry.field(
+        description="Subset of movie frames summed into this tilt series (full = all frames, even/odd = frame subsets for denoising)",
+    )
     id: int = strawberry.field(description="Numeric identifier (May change!)")
 
 
@@ -766,6 +775,9 @@ class TiltseriesUpdateInput:
     size_x: Optional[int] = strawberry.field(description="Number of pixels in the 3D data fast axis", default=None)
     size_y: Optional[int] = strawberry.field(description="Number of pixels in the 3D data medium axis", default=None)
     size_z: Optional[int] = strawberry.field(description="Number of pixels in the 3D data slow axis", default=None)
+    frame_subset: Optional[tiltseries_frame_subset_enum] = strawberry.field(
+        description="Subset of movie frames summed into this tilt series (full = all frames, even/odd = frame subsets for denoising)",
+    )
     id: Optional[int] = strawberry.field(description="Numeric identifier (May change!)")
 
 
