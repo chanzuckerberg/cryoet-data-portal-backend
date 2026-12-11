@@ -5261,6 +5261,11 @@
                     "description": "Software used to collect data",
                     "type": "string"
                 },
+                "frame_subset": {
+                    "$ref": "#/$defs/TiltseriesFrameSubsetEnum",
+                    "description": "Which frames of each tilt were summed into this tilt series. A run can hold one tilt series per frame subset, e.g. the full tilt series next to its even and odd frame-sum versions for denoising. Absent means full.",
+                    "pattern": "(^full$)|(^even$)|(^odd$)"
+                },
                 "frames_count": {
                     "description": "Number of frames associated with this tiltseries",
                     "type": [
@@ -5691,6 +5696,16 @@
                 "simulated"
             ],
             "title": "TiltseriesCameraModelSimulatedEnum",
+            "type": "string"
+        },
+        "TiltseriesFrameSubsetEnum": {
+            "description": "Frames of each tilt that were summed into the tilt series",
+            "enum": [
+                "full",
+                "even",
+                "odd"
+            ],
+            "title": "TiltseriesFrameSubsetEnum",
             "type": "string"
         },
         "TiltseriesMicroscopeManufacturerEnum": {

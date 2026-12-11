@@ -928,6 +928,24 @@ class TiltseriesCameraModelSimulatedEnum(str, Enum):
     """
 
 
+class TiltseriesFrameSubsetEnum(str, Enum):
+    """
+    Frames of each tilt that were summed into the tilt series
+    """
+    full = "full"
+    """
+    Tilt series summed from all frames
+    """
+    even = "even"
+    """
+    Tilt series summed from the even frames
+    """
+    odd = "odd"
+    """
+    Tilt series summed from the odd frames
+    """
+
+
 class TiltseriesMicroscopeManufacturerEnum(str, Enum):
     """
     Microscope manufacturer
@@ -1900,6 +1918,8 @@ class TiltSeries(ConfiguredBaseModel):
          'exact_mappings': ['cdp-common:tiltseries_data_acquisition_software']} })
     frames_count: Optional[int] = Field(default=None, description="""Number of frames associated with this tiltseries""", json_schema_extra = { "linkml_meta": {'domain_of': ['TiltSeries'],
          'exact_mappings': ['cdp-common:tiltseries_frames_count']} })
+    frame_subset: Optional[TiltseriesFrameSubsetEnum] = Field(default=None, description="""Which frames of each tilt were summed into this tilt series. A run can hold one tilt series per frame subset, e.g. the full tilt series next to its even and odd frame-sum versions for denoising. Absent means full.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TiltSeries'],
+         'exact_mappings': ['cdp-common:tiltseries_frame_subset']} })
     is_aligned: bool = Field(default=..., description="""Whether this tilt series is aligned""", json_schema_extra = { "linkml_meta": {'domain_of': ['TiltSeries'],
          'exact_mappings': ['cdp-common:tiltseries_is_aligned']} })
     microscope: MicroscopeDetails = Field(default=..., description="""The microscope used to collect the tilt series.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TiltSeries']} })
@@ -1996,6 +2016,19 @@ class TiltSeries(ConfiguredBaseModel):
                     raise ValueError(err_msg)
         elif isinstance(v, str) and not pattern.match(v):
             err_msg = f"Invalid binning_from_frames format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('frame_subset')
+    def pattern_frame_subset(cls, v):
+        pattern=re.compile(r"(^full$)|(^even$)|(^odd$)")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.match(element):
+                    err_msg = f"Invalid frame_subset format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.match(v):
+            err_msg = f"Invalid frame_subset format: {v}"
             raise ValueError(err_msg)
         return v
 

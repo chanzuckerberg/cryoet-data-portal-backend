@@ -426,6 +426,12 @@ slots:
   tiltseries_frames_count:
     range: integer
     description: Number of frames associated with this tiltseries
+  tiltseries_frame_subset:
+    range: tiltseries_frame_subset_enum
+    description: >-
+      Which frames of each tilt were summed into this tilt series. A run can hold one tilt series per frame
+      subset, e.g. the full tilt series next to its even and odd frame-sum versions for denoising.
+      Absent means full.
   tiltseries_is_aligned:
     range: boolean
     required: true
@@ -1504,6 +1510,16 @@ enums:
     permissible_values:
       simulated:
         description: Simulated camera model
+
+  tiltseries_frame_subset_enum:
+    description: Frames of each tilt that were summed into the tilt series
+    permissible_values:
+      full:
+        description: Tilt series summed from all frames
+      even:
+        description: Tilt series summed from the even frames
+      odd:
+        description: Tilt series summed from the odd frames
 
   tiltseries_microscope_manufacturer_enum:
     description: Microscope manufacturer
