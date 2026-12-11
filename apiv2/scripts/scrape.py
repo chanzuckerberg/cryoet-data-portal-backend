@@ -253,6 +253,8 @@ def add(session, model, item, parents):
             "is_aligned": remote_item["is_aligned"],
             "pixel_spacing": remote_item["pixel_spacing"],
             "aligned_tiltseries_binning": remote_item["aligned_tiltseries_binning"],
+            # The v1 API only has tilt series summed from all frames.
+            "frame_subset": "full",
         }
     if model == models.TomogramAuthor:
         local_item_data = {

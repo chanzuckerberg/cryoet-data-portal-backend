@@ -93,6 +93,9 @@ def test_import_from_prefix(
     run1 = next(run for run in dataset.runs if run.name == "RUN1")
     alignment = sync_db_session.scalars(sa.select(models.Alignment).where(models.Alignment.run_id == run1.id)).one()
     assert alignment.tiltseries_id is not None
+    # RUN1 has a full tilt series and its even frame sum: the alignment belongs to the full one.
+    assert sorted(tiltseries.frame_subset for tiltseries in run1.tiltseries) == ["even", "full"]
+    assert alignment.tiltseries.frame_subset == "full"
     tomograms = sync_db_session.scalars(sa.select(models.Tomogram).where(models.Tomogram.run_id == run1.id)).all()
     assert tomograms
     assert all(tomogram.alignment_id == alignment.id for tomogram in tomograms)
