@@ -14,6 +14,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Minimal GITHUB_TOKEN scopes for argus-docker-build@v6 (OIDC build + manifest-update's PR comment).
+# The sha-tag commit is pushed by the app token from `secrets: inherit`, so contents stays read.
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+  issues: write
+
 jobs:
   worker_argus_builder:
     uses: chanzuckerberg/github-actions/.github/workflows/argus-docker-build.yaml@v6
