@@ -438,13 +438,7 @@ depositions:
       for the subtomogram averages of 'Toward community-driven visual proteomics with large-scale cryo-electron
       tomography of Chlamydomonas reinhardtii' (processing details per set from the EMDB entries). The
       particle lists were obtained from the ChlamyAnnotations GitHub repository (RELION-3 STAR files,
-      unbinned 1.96 A) and split per tomogram; 6 photosystem II particles whose centers lie outside the
-      deposited tomogram volumes were omitted. EMPIAR-11830 replaced the cryo-CARE reconstructions of
-      tomograms 1-712 in February 2025 because they did not match the deposited tilt-series alignments.
-      The ATP synthase, photosystem II, RuBisCO, nucleosome and microtubule particle sets are registered
-      to the superseded reconstructions, so on those tomograms they are included only where the volume
-      did not change; the 80S ribosome and clathrin sets match the corrected volumes and are included
-      throughout.
+      unbinned 1.96 A) and split per tomogram.
     deposition_identifier: 10372
     deposition_title: Subtomogram averaging particle sets from large-scale cryo-ET visual proteomics of
       Chlamydomonas reinhardtii

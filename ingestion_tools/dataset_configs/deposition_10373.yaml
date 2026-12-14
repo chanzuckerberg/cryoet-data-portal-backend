@@ -264,14 +264,7 @@ depositions:
     deposition_description: 'Particle sets from ''In-cell architecture of the mitochondrial respiratory
       chain'': respirasomes (C2 average EMD-50210), putative prohibitin complexes (EMD-50212) and mitoribosomes
       (EMD-50213) across the Chlamydomonas reinhardtii dataset. The particle lists were obtained from
-      the ChlamyAnnotations GitHub repository (RELION-3 STAR files, unbinned 1.96 A) and split per tomogram;
-      44 respirasome particles whose centers lie outside the deposited tomogram volumes were omitted.
-      EMPIAR-11830 replaced the cryo-CARE reconstructions of tomograms 1-712 in February 2025 because
-      they did not match the deposited tilt-series alignments. These particle sets are registered to the
-      superseded reconstructions, so on those tomograms they are included only where the volume did not
-      change. The ATP synthase and HSP60 positions of the paper''s representative tomogram (tomo_0054)
-      are not included because that tomogram''s volume changed. Processing details per set are taken from
-      the EMDB entries.'
+      the ChlamyAnnotations GitHub repository (RELION-3 STAR files, unbinned 1.96 A) and split per tomogram.'
     deposition_identifier: 10373
     deposition_title: In situ particle sets of the mitochondrial respiratory chain in Chlamydomonas reinhardtii
     deposition_types:

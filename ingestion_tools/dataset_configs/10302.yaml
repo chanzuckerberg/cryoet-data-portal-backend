@@ -77,10 +77,14 @@ datasets:
       id: CL:0000255
       name: eukaryotic cell
     cross_references:
-      publications: 10.1093/micmic/ozad067.480
+      publications: 10.1093/micmic/ozad067.480, 10.1016/j.molcel.2025.11.029, 10.1101/2024.12.28.630444
       related_database_entries: EMPIAR-11830
-    dataset_description: Cryo-electron tomography dataset of cryo-plasmaFIB milled
-      lamella.
+    dataset_description: 'Large-scale in situ cryo-ET dataset of Chlamydomonas reinhardtii (mat3-4) cells
+      thinned by cryo-plasma FIB milling: 1,811 tilt series with raw EER frames, tilt-series alignments
+      and tomograms. Tilt series were collected dose-symmetrically (3° increments, 1.96 Å pixel size) on
+      Titan Krios microscopes with Falcon 4 detectors and Selectris X energy filters. Tomograms were reconstructed
+      by CTF-corrected weighted back-projection in IMOD, binned to 7.84 Å and denoised with cryo-CARE.
+      Eighteen further tomograms with particle annotations are dataset 10301.'
     dataset_identifier: 10302
     dataset_title: In situ cryo-ET dataset of Chlamydomonas reinhardtii prepared using
       cryo-plasmaFIB milling - Full Dataset
