@@ -87,6 +87,26 @@ In both modes the MRC files are the same: level 0 of the source as `float32` (ma
 
 **No MRC (`--skip-mrc`, requires `--dca`)**: tomograms, tilt series and segmentation masks are written as OME-Zarr only, with no MRC file. The metadata records none: tomogram and tilt-series metadata have no `mrc_file`, and the `files` of segmentation masks list only the zarr. The viewer config takes voxel size and dimensions from the zarr and its 2D contrast from the stored statistics, which is why `--dca` is required. The `data_validation` tests skip their MRC checks for such images. Loading the records into the database needs a `db_import` that accepts a missing `mrc_file`. Gains and frames are copied as before. `--no-write-mrc` is different: it only skips rewriting MRC files that already exist, and still records them.
 
+**Several tilt series per run (frame subsets)**: a run can have one tilt series per frame subset. For example, the full tilt series can sit next to its even (and odd) frame-sum versions for denoising. The curator decides which file is which: each `tiltseries` entry of the config has its own source glob and labels its tilt series with `frame_subset` (`full`, `even` or `odd`). An entry without `frame_subset` is `full`, so existing configs are unchanged. Any combination is allowed, e.g. full + even, as long as a run has at most one tilt series per subset. Frames, mdoc, gains, rawtlt, CTF and the alignment are shared:
+- rawtlt and CTF are copied into each tilt series directory;
+- each tilt series gets the same per-section parameters;
+- the run's alignment refers to the full tilt series (if there is none, to the first one).
+```yaml
+tiltseries:
+- metadata: &ts_meta
+    ...                                  # no frame_subset: full
+  sources:
+  - source_glob:
+      list_glob: tiltseries/{run_name}.mrc
+- metadata:
+    <<: *ts_meta
+    frame_subset: even
+  sources:
+  - source_glob:
+      list_glob: tiltseries/{run_name}_EVN.mrc
+```
+Identifiers are assigned in config order (`TiltSeries/100`, `101`, ...). On re-ingestion, existing tilt series keep their identifiers. Two sources that resolve to the same tilt series directory raise an error.
+
 - **Multiple Outputs**: Some entities may produce multiple standardized outputs (e.g., different file formats), while others may only produce a single output.
 - **No Standardized Output**: Certain entities do not undergo standardization, as they serve primarily as containers for grouping other data. These entities do not have a transformed output, but are crucial for the organization of the data. Examples of such entities include: `Deposition`, `Dataset`, and `Run`
 

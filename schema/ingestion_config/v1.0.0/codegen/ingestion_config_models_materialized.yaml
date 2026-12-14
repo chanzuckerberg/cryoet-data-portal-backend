@@ -816,6 +816,20 @@ enums:
       simulated:
         text: simulated
         description: Simulated camera model
+  tiltseries_frame_subset_enum:
+    name: tiltseries_frame_subset_enum
+    description: Frames of each tilt that were summed into the tilt series
+    from_schema: cdp-ingestion-config
+    permissible_values:
+      full:
+        text: full
+        description: Tilt series summed from all frames
+      even:
+        text: even
+        description: Tilt series summed from the even frames
+      odd:
+        text: odd
+        description: Tilt series summed from the odd frames
   tiltseries_microscope_manufacturer_enum:
     name: tiltseries_microscope_manufacturer_enum
     description: Microscope manufacturer

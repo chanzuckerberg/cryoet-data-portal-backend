@@ -1,3 +1,6 @@
+import json
+import os
+from collections import defaultdict
 from typing import Dict
 
 import allure
@@ -24,3 +27,14 @@ class TestRun:
         if dataset_metadata["deposition_id"] is None:
             pytest.skip("No deposition_id for run found.")
         HelperTestDeposition.check_deposition_metadata(dataset_metadata["deposition_id"], bucket, filesystem)
+
+    @allure.title("Run: at most one tilt series per deposition and frame subset.")
+    def test_tiltseries_frame_subsets(self, run_dir: str, filesystem: FileSystemApi):
+        dirs_by_key = defaultdict(list)
+        for file in filesystem.glob(f"{run_dir}/TiltSeries/*/tiltseries_metadata.json"):
+            with filesystem.open(file, "r") as f:
+                metadata = json.load(f)
+            key = (metadata.get("deposition_id"), metadata.get("frame_subset") or "full")
+            dirs_by_key[key].append(os.path.basename(os.path.dirname(file)))
+        duplicates = {key: dirs for key, dirs in dirs_by_key.items() if len(dirs) > 1}
+        assert not duplicates, f"Several tilt series with the same (deposition_id, frame_subset): {duplicates}"

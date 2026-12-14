@@ -488,6 +488,9 @@ classes:
       frames_count:
         exact_mappings:
           - cdp-common:tiltseries_frames_count
+      frame_subset:
+        exact_mappings:
+          - cdp-common:tiltseries_frame_subset
       is_aligned:
         exact_mappings:
           - cdp-common:tiltseries_is_aligned
