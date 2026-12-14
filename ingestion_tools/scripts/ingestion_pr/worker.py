@@ -1,14 +1,13 @@
-"""Open a Data Portal ingestion PR when an upload drops an ``ingest.ready`` marker.
-
-Triggered via S3 -> SQS; opens a PR adding the uploaded dataset config.
-"""
+"""Long-running SQS worker that opens an ingestion PR when an upload drops an ``ingest.ready`` marker."""
 
 import base64
 import json
 import logging
 import os
+import signal
 import time
 from pathlib import PurePosixPath
+from typing import Final
 from urllib.parse import quote, unquote_plus
 
 import boto3
@@ -36,6 +35,8 @@ RESERVATIONS_BUCKET = os.getenv("RESERVATIONS_BUCKET")
 RESERVATIONS_KEY = "SUBMISSION_METADATA/reservations.json"
 ENFORCE_RESERVATIONS = os.getenv("ENFORCE_RESERVATIONS", "false").lower() in ("true", "1", "yes")
 
+WAIT_TIME_SECONDS: Final = int(os.getenv("SQS_WAIT_TIME_SECONDS", "20"))
+
 s3 = boto3.client("s3")
 
 
@@ -44,7 +45,7 @@ class ValidationError(Exception):
 
 
 class ConfigError(Exception):
-    """The Lambda or its credentials are misconfigured; propagate so SQS retries -> DLQ."""
+    """The worker or its credentials are misconfigured; propagate so SQS retries -> DLQ."""
 
 
 def _load_config(bucket, prefix):
@@ -118,8 +119,7 @@ def _check_datamap_exists(config, bucket, prefix):
     try:
         s3.head_object(Bucket=bucket, Key=f"{prefix}/{datamap}")
     except ClientError as error:
-        # Only a "not found" is a bad upload (drop). Throttling, 5xx, or a
-        # permissions problem must propagate so SQS retries -> DLQ
+        # Drop only genuine not-found; let throttling, 5xx, and permission errors retry -> DLQ.
         if error.response.get("Error", {}).get("Code") in ("404", "NoSuchKey", "NotFound"):
             raise ValidationError(f"run_data_map_file not found in S3: {datamap}") from error
         raise
@@ -319,18 +319,64 @@ def _s3_markers(message):
             yield bucket, key
 
 
-def handler(event, context):
-    """SQS -> S3 entry point (batch_size = 1)."""
-    for record in event.get("Records", []):
+def process_message(body: str) -> None:
+    """Process one SQS message body (an S3 notification)."""
+    try:
+        message = json.loads(body)
+    except ValueError:
+        logger.warning("Skipping SQS message with no parseable body.")
+        return
+    if not isinstance(message, dict):
+        logger.warning("Skipping SQS message whose body is not a JSON object.")
+        return
+    for bucket, key in _s3_markers(message):
+        logger.info("Processing marker s3://%s/%s", bucket, key)
         try:
-            message = json.loads(record["body"])
-        except (KeyError, ValueError):
-            logger.warning("Skipping SQS record with no parseable body.")
-            continue
-        for bucket, key in _s3_markers(message):
-            logger.info("Processing marker s3://%s/%s", bucket, key)
+            logger.info("Done: %s", _process(bucket, key))
+        except ValidationError as error:
+            logger.error("Validation failed for s3://%s/%s: %s", bucket, key, error)
+
+
+class _Shutdown:
+    def __init__(self):
+        self.requested = False
+
+    def request(self, signum, _frame):
+        logger.info("Received signal %s; exiting after the current message.", signum)
+        self.requested = True
+
+
+def run(*, sqs=None, shutdown=None, queue_url=None, process=None):
+    sqs = sqs or boto3.client("sqs")
+    shutdown = shutdown or _Shutdown()
+    queue_url = queue_url or os.environ["QUEUE_URL"]
+    process = process or process_message
+
+    logger.info("Polling %s", queue_url)
+    while not shutdown.requested:
+        response = sqs.receive_message(
+            QueueUrl=queue_url,
+            MaxNumberOfMessages=1,
+            WaitTimeSeconds=WAIT_TIME_SECONDS,
+        )
+        for message in response.get("Messages", []):
             try:
-                logger.info("Done: %s", _process(bucket, key))
-            except ValidationError as error:
-                logger.error("Validation failed for s3://%s/%s: %s", bucket, key, error)
-    return {"ok": True}
+                # Return -> delete. Raise -> leave for redelivery -> DLQ.
+                process(message.get("Body", ""))
+            except Exception:
+                logger.exception("Processing failed; leaving message for retry/DLQ.")
+                continue
+            sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=message["ReceiptHandle"])
+    logger.info("Shutdown complete.")
+
+
+def main():
+    logging.basicConfig(level=logging.INFO)
+    shutdown = _Shutdown()
+    signal.signal(signal.SIGTERM, shutdown.request)
+    signal.signal(signal.SIGINT, shutdown.request)
+    run(shutdown=shutdown)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,7 +1,7 @@
-"""Tests for the ingestion-PR lambda: validation, markers, handler, reservation match.
+"""Tests for the ingestion-PR worker logic: validation, markers, process_message, reservation match.
 
-Loaded under a unique module name via importlib because the reservation lambda also
-ships a top-level ``lambda_function``; a plain import would clash in ``sys.modules``.
+``worker.py`` is loaded via importlib by file path because ``ingestion_pr/`` is not an
+importable package on ``sys.path``.
 """
 
 import importlib.util
@@ -14,10 +14,10 @@ from unittest.mock import MagicMock
 import pytest
 from botocore.exceptions import ClientError
 
-_MODULE_PATH = Path(__file__).resolve().parents[2] / "ingestion_pr" / "lambda_function.py"
-_spec = importlib.util.spec_from_file_location("ingestion_pr_lambda_function", _MODULE_PATH)
+_MODULE_PATH = Path(__file__).resolve().parents[2] / "ingestion_pr" / "worker.py"
+_spec = importlib.util.spec_from_file_location("ingestion_pr_worker_logic", _MODULE_PATH)
 lf = importlib.util.module_from_spec(_spec)
-sys.modules["ingestion_pr_lambda_function"] = lf
+sys.modules["ingestion_pr_worker_logic"] = lf
 _spec.loader.exec_module(lf)
 
 
@@ -385,44 +385,52 @@ def test_markers_url_decodes_key():
     assert list(lf._s3_markers(msg)) == [("b", "CZII/a b/800/ingest.ready")]
 
 
-# --- handler (drop vs. retry) ------------------------------------------------
+# --- process_message (drop vs. retry) ----------------------------------------
 
 
-def _sqs_event(key="CZII/700/800/ingest.ready", body=None):
-    inner = body if body is not None else json.dumps(_s3_message(key))
-    return {"Records": [{"body": inner}]}
+def _sqs_body(key="CZII/700/800/ingest.ready", body=None):
+    return body if body is not None else json.dumps(_s3_message(key))
 
 
-def test_handler_drops_validation_error(monkeypatch):
+def test_process_message_drops_validation_error(monkeypatch):
     # A bad upload (ValidationError) is logged and the message succeeds — no retry.
     monkeypatch.setattr(lf, "_process", MagicMock(side_effect=lf.ValidationError("bad config")))
-    assert lf.handler(_sqs_event(), None) == {"ok": True}
+    assert lf.process_message(_sqs_body()) is None
 
 
-def test_handler_propagates_config_error(monkeypatch):
+def test_process_message_propagates_config_error(monkeypatch):
     # A misconfig (ConfigError) must propagate so SQS retries -> DLQ.
     monkeypatch.setattr(lf, "_process", MagicMock(side_effect=lf.ConfigError("no creds")))
     with pytest.raises(lf.ConfigError):
-        lf.handler(_sqs_event(), None)
+        lf.process_message(_sqs_body())
 
 
-def test_handler_propagates_unexpected_error(monkeypatch):
+def test_process_message_propagates_unexpected_error(monkeypatch):
     monkeypatch.setattr(lf, "_process", MagicMock(side_effect=RuntimeError("boom")))
     with pytest.raises(RuntimeError):
-        lf.handler(_sqs_event(), None)
+        lf.process_message(_sqs_body())
 
 
-def test_handler_success_calls_process(monkeypatch):
+def test_process_message_success_calls_process(monkeypatch):
     process = MagicMock(return_value={"dry_run": True})
     monkeypatch.setattr(lf, "_process", process)
-    assert lf.handler(_sqs_event(), None) == {"ok": True}
+    assert lf.process_message(_sqs_body()) is None
     process.assert_called_once_with("b", "CZII/700/800/ingest.ready")
 
 
-def test_handler_skips_unparseable_body(monkeypatch):
+def test_process_message_skips_unparseable_body(monkeypatch):
     process = MagicMock()
     monkeypatch.setattr(lf, "_process", process)
-    assert lf.handler(_sqs_event(body="{not json"), None) == {"ok": True}
+    assert lf.process_message("{not json") is None
+    process.assert_not_called()
+
+
+def test_process_message_skips_non_object_body(monkeypatch):
+    # Valid JSON that isn't an object (null, a list)
+    process = MagicMock()
+    monkeypatch.setattr(lf, "_process", process)
+    assert lf.process_message("null") is None
+    assert lf.process_message("[]") is None
     process.assert_not_called()
 
 
