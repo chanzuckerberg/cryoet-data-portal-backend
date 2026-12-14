@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from botocore.exceptions import ClientError
 from database import models
 from s3fs import S3FileSystem
-from sqlalchemy.exc import NoResultFound
+from sqlalchemy.exc import MultipleResultsFound, NoResultFound
 from sqlalchemy.orm import Session
 
 if TYPE_CHECKING:
@@ -142,6 +142,18 @@ class DBImportConfig:
             # They need to be fixed, but in the meantime let's not fail ingestion
             # for the entire dataset based on that problem.
             return None
+        except MultipleResultsFound:
+            # Frame subset variants of a tilt series (e.g. its even frame sum) live in their own directories, so this
+            # should not happen. If it does, alignments belong to the tilt series summed from all frames.
+            where_clauses.append(models.Tiltseries.frame_subset == "full")
+            item = session.scalars(sa.select(models.Tiltseries).where(sa.and_(*where_clauses))).one_or_none()
+            logger.warning(
+                "Multiple tilt series in run %d match %s, using the full frame tilt series (id=%s)",
+                run_id,
+                tiltseries_dir,
+                item.id if item else None,
+            )
+            return item.id if item else None
 
     def find_subdirs_with_files(self, prefix: str, target_filename: str) -> list[str]:
         paginator = self.s3_client.get_paginator("list_objects_v2")

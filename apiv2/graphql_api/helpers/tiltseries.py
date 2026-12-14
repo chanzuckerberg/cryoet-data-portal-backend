@@ -12,7 +12,7 @@ import graphql_api.helpers.deposition as deposition_helper
 import graphql_api.helpers.per_section_parameters as per_section_parameters_helper
 import graphql_api.helpers.run as run_helper
 import strawberry
-from support.enums import tiltseries_microscope_manufacturer_enum
+from support.enums import tiltseries_frame_subset_enum, tiltseries_microscope_manufacturer_enum
 
 if TYPE_CHECKING:
     from graphql_api.helpers.alignment import AlignmentGroupByOptions
@@ -77,6 +77,7 @@ class TiltseriesGroupByOptions:
     size_x: Optional[int] = None
     size_y: Optional[int] = None
     size_z: Optional[int] = None
+    frame_subset: Optional[tiltseries_frame_subset_enum] = None
     id: Optional[int] = None
 
 

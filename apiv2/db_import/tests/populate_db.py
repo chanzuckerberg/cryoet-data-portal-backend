@@ -33,7 +33,10 @@ DEPOSITION_ID2 = 301
 DEPOSITION_AUTHOR_ID = 201
 RUN1_ID = 401
 RUN4_ID = 402
+RUN3_ID = 403
 TILTSERIES_ID = 501
+RUN3_TILTSERIES_ID = 504
+STALE_TILTSERIES_ID = 505
 TOMOGRAM_VOXEL_ID1 = 502
 TOMOGRAM_VOXEL_ID2 = 503
 TOMOGRAM_ID = 601
@@ -400,6 +403,7 @@ def populate_tiltseries(session: sa.orm.Session) -> Tiltseries:
         pixel_spacing=0.3,
         tilting_scheme="unknown",
         data_acquisition_software="unknown",
+        frame_subset="full",
     )
     frame = Frame(
         run_id=RUN1_ID,
@@ -451,6 +455,7 @@ def populate_stale_tiltseries(session: sa.orm.Session) -> None:
         "pixel_spacing": 0.3,
         "tilting_scheme": "unknown",
         "data_acquisition_software": "unknown",
+        "frame_subset": "full",
     }
     session.add(
         Tiltseries(
@@ -464,6 +469,46 @@ def populate_stale_tiltseries(session: sa.orm.Session) -> None:
             **default_kwargs,
         ),
     )
+
+
+@write_data
+def populate_stale_frame_subset_tiltseries(session: sa.orm.Session) -> None:
+    """RUN3 has a full tilt series (kept by the import) and a stale even frame sum (deleted by the import)."""
+    session.add(
+        Run(
+            id=RUN3_ID,
+            dataset_id=DATASET_ID,
+            name="RUN3",
+            s3_prefix="s3://test-bucket/RUN3",
+            https_prefix="http://test.com/RUN3",
+        ),
+    )
+    session.flush()
+    default_kwargs = {
+        "run_id": RUN3_ID,
+        "s3_omezarr_dir": "ts_foo.zarr",
+        "https_omezarr_dir": "ts_foo.zarr",
+        "acceleration_voltage": 100,
+        "spherical_aberration_constant": 1.0,
+        "microscope_manufacturer": "FEI",
+        "microscope_model": "unknown",
+        "microscope_energy_filter": "unknown",
+        "camera_manufacturer": "unknown",
+        "camera_model": "unknown",
+        "tilt_min": 0,
+        "tilt_max": 0,
+        "tilt_range": 0,
+        "tilt_step": 0,
+        "tilt_axis": 1.0,
+        "tilt_series_quality": 3,
+        "total_flux": 0,
+        "is_aligned": False,
+        "pixel_spacing": 0.3,
+        "tilting_scheme": "unknown",
+        "data_acquisition_software": "unknown",
+    }
+    session.add(Tiltseries(id=RUN3_TILTSERIES_ID, frame_subset="full", **default_kwargs))
+    session.add(Tiltseries(id=STALE_TILTSERIES_ID, frame_subset="even", **default_kwargs))
 
 
 @write_data

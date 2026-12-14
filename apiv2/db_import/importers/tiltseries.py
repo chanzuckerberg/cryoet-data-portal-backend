@@ -76,7 +76,8 @@ class TiltSeriesDBImporter(BaseDBImporter):
 
     @classmethod
     def get_id_fields(cls) -> list[str]:
-        return ["run_id"]
+        # A run can have one tilt series per frame subset (e.g. the full tilt series and its even frame sum).
+        return ["run_id", "frame_subset"]
 
     @classmethod
     def get_db_model_class(cls) -> type[Base]:
@@ -126,6 +127,7 @@ class TiltSeriesDBImporter(BaseDBImporter):
             "tilt_max": round(tilt_max, 2),
             "tilt_range": round(abs(tilt_max - tilt_min), 2),
             "is_aligned": self.metadata.get("is_aligned") or False,
+            "frame_subset": self.get_frame_subset(),
         }
         if mrc_path := self.metadata.get("mrc_file"):
             extra_data["s3_mrc_file"] = self.get_s3_url(mrc_path)
@@ -153,11 +155,25 @@ class TiltSeriesDBImporter(BaseDBImporter):
 
         return extra_data
 
+    def get_frame_subset(self) -> str:
+        # Tilt series metadata written before frame subsets existed has no frame_subset: those are full tilt series.
+        return self.metadata.get("frame_subset") or "full"
+
     @classmethod
-    def get_item(cls, run_id: int, run: RunDBImporter, config: DBImportConfig) -> "TiltSeriesDBImporter":
+    def get_items(cls, run_id: int, run: RunDBImporter, config: DBImportConfig) -> list["TiltSeriesDBImporter"]:
         ts_dir_path = cls.join_path(run.dir_prefix, "TiltSeries")
-        ts_prefix = config.recursive_glob_prefix(ts_dir_path, "*/tiltseries_metadata.json")
-        return cls(run_id, ts_prefix[0], run, config) if len(ts_prefix) > 0 else None
+        ts_prefixes = config.recursive_glob_prefix(ts_dir_path, "*/tiltseries_metadata.json")
+        items = [cls(run_id, ts_prefix, run, config) for ts_prefix in sorted(ts_prefixes)]
+        by_frame_subset: dict[str, str] = {}
+        for item in items:
+            frame_subset = item.get_frame_subset()
+            if frame_subset in by_frame_subset:
+                raise ValueError(
+                    f"Run {run.dir_prefix} has more than one tilt series with frame_subset={frame_subset!r}: "
+                    f"{by_frame_subset[frame_subset]} and {item.dir_prefix}",
+                )
+            by_frame_subset[frame_subset] = item.dir_prefix
+        return items
 
 
 class StaleTiltSeriesDeletionDBImporter(StaleParentDeletionDBImporter):

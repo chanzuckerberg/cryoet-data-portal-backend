@@ -11,7 +11,7 @@ Make changes to the template codegen/templates/validators/class_name.py.j2 inste
 import uuid
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
-from support.enums import tiltseries_microscope_manufacturer_enum
+from support.enums import tiltseries_frame_subset_enum, tiltseries_microscope_manufacturer_enum
 from typing_extensions import Annotated
 
 
@@ -217,6 +217,7 @@ class TiltseriesCreateInputValidator(BaseModel):
             ge=0,
         ),
     ]
+    frame_subset: Annotated[tiltseries_frame_subset_enum, Field()]
     id: Annotated[int, Field()]
 
 
@@ -422,4 +423,5 @@ class TiltseriesUpdateInputValidator(BaseModel):
             ge=0,
         ),
     ]
+    frame_subset: Annotated[tiltseries_frame_subset_enum | None, Field()]
     id: Annotated[int | None, Field()]

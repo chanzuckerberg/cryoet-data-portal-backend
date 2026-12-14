@@ -280,8 +280,7 @@ def load_func(
                 gain_importer.import_items()
             if import_tiltseries:
                 tiltseries_cleaner = StaleTiltSeriesDeletionDBImporter(run_id, config)
-                tiltseries = TiltSeriesDBImporter.get_item(run_id, run, config)
-                if tiltseries:
+                for tiltseries in TiltSeriesDBImporter.get_items(run_id, run, config):
                     tiltseries_obj = tiltseries.import_to_db()
                     tiltseries_cleaner.mark_as_active(tiltseries_obj)
                     # import per section parameters

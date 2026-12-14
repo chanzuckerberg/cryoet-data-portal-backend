@@ -83,6 +83,9 @@ def test_import_alignments(
                 expected["run_id"] = run.id
             verify_model(alignment, expected)
             assert len(run.alignments) == len(expected_alignments)
+            # RUN1 has a full tilt series and its even frame sum: the alignment belongs to the full one.
+            assert sorted(tiltseries.frame_subset for tiltseries in run.tiltseries) == ["even", "full"]
+            assert alignment.tiltseries.frame_subset == "full"
 
 
 def test_import_alignments_stale_deletion(

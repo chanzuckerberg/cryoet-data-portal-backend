@@ -403,6 +403,20 @@ enums:
       SIMULATED:
         text: SIMULATED
         description: Simulated microscope
+  tiltseries_frame_subset_enum:
+    name: tiltseries_frame_subset_enum
+    description: Subset of movie frames summed into the tilt series images
+    from_schema: cdp-dataset-config
+    permissible_values:
+      full:
+        text: full
+        description: Tilt series summed from all frames
+      even:
+        text: even
+        description: Tilt series summed from even frames
+      odd:
+        text: odd
+        description: Tilt series summed from odd frames
   fiducial_alignment_status_enum:
     name: fiducial_alignment_status_enum
     description: Fiducial Alignment method
@@ -2485,6 +2499,17 @@ classes:
         range: integer
         required: false
         minimum_value: 0
+      frame_subset:
+        name: frame_subset
+        description:
+          Subset of movie frames summed into this tilt series (full = all frames, even/odd = frame subsets for
+          denoising)
+        from_schema: cdp-dataset-config
+        exact_mappings:
+          - tiltseries_frame_subset
+        range: tiltseries_frame_subset_enum
+        required: true
+        pattern: (^full$)|(^even$)|(^odd$)
   TomogramAuthor:
     name: TomogramAuthor
     annotations:

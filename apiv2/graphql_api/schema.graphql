@@ -5405,6 +5405,11 @@ type Tiltseries implements EntityInterface & Node {
 
   """Number of pixels in the 3D data slow axis"""
   sizeZ: Int
+
+  """
+  Subset of movie frames summed into this tilt series (full = all frames, even/odd = frame subsets for denoising)
+  """
+  frameSubset: tiltseries_frame_subset_enum!
 }
 
 type TiltseriesAggregate {
@@ -5478,6 +5483,7 @@ enum TiltseriesCountColumns {
   sizeX
   sizeY
   sizeZ
+  frameSubset
   id
 }
 
@@ -5598,6 +5604,11 @@ input TiltseriesCreateInput {
   """Number of pixels in the 3D data slow axis"""
   sizeZ: Int = null
 
+  """
+  Subset of movie frames summed into this tilt series (full = all frames, even/odd = frame subsets for denoising)
+  """
+  frameSubset: tiltseries_frame_subset_enum!
+
   """Numeric identifier (May change!)"""
   id: Int!
 }
@@ -5651,6 +5662,7 @@ type TiltseriesGroupByOptions {
   sizeX: Int
   sizeY: Int
   sizeZ: Int
+  frameSubset: tiltseries_frame_subset_enum
   id: Int
 }
 
@@ -5750,6 +5762,7 @@ input TiltseriesOrderByClause {
   sizeX: orderBy
   sizeY: orderBy
   sizeZ: orderBy
+  frameSubset: orderBy
   id: orderBy
 }
 
@@ -5870,6 +5883,11 @@ input TiltseriesUpdateInput {
   """Number of pixels in the 3D data slow axis"""
   sizeZ: Int = null
 
+  """
+  Subset of movie frames summed into this tilt series (full = all frames, even/odd = frame subsets for denoising)
+  """
+  frameSubset: tiltseries_frame_subset_enum
+
   """Numeric identifier (May change!)"""
   id: Int
 }
@@ -5918,11 +5936,24 @@ input TiltseriesWhereClause {
   sizeX: IntComparators
   sizeY: IntComparators
   sizeZ: IntComparators
+  frameSubset: Tiltseries_frame_subset_enumEnumComparators
   id: IntComparators
 }
 
 input TiltseriesWhereClauseMutations {
   id: IntComparators
+}
+
+input Tiltseries_frame_subset_enumEnumComparators {
+  _eq: tiltseries_frame_subset_enum
+  _neq: tiltseries_frame_subset_enum
+  _in: [tiltseries_frame_subset_enum!]
+  _nin: [tiltseries_frame_subset_enum!]
+  _gt: tiltseries_frame_subset_enum
+  _gte: tiltseries_frame_subset_enum
+  _lt: tiltseries_frame_subset_enum
+  _lte: tiltseries_frame_subset_enum
+  _is_null: Boolean
 }
 
 input Tiltseries_microscope_manufacturer_enumEnumComparators {
@@ -7187,6 +7218,12 @@ enum sample_type_enum {
   primary_cell_culture
   tissue
   virus
+}
+
+enum tiltseries_frame_subset_enum {
+  full
+  even
+  odd
 }
 
 enum tiltseries_microscope_manufacturer_enum {

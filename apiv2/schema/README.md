@@ -239,6 +239,7 @@ Tiltseries {
     integer size_x
     integer size_y
     integer size_z
+    tiltseries_frame_subset_enum frame_subset
     integer id
 }
 Tomogram {

@@ -7967,6 +7967,15 @@
             },
             {
               "defaultValue": null,
+              "name": "frameSubset",
+              "type": {
+                "kind": "INPUT_OBJECT",
+                "name": "Tiltseries_frame_subset_enumEnumComparators",
+                "ofType": null
+              }
+            },
+            {
+              "defaultValue": null,
               "name": "id",
               "type": {
                 "kind": "INPUT_OBJECT",
@@ -8210,6 +8219,132 @@
           "interfaces": null,
           "kind": "ENUM",
           "name": "PerSectionParametersCountColumns",
+          "possibleTypes": null
+        },
+        {
+          "enumValues": null,
+          "fields": null,
+          "inputFields": [
+            {
+              "defaultValue": null,
+              "name": "_eq",
+              "type": {
+                "kind": "ENUM",
+                "name": "tiltseries_frame_subset_enum",
+                "ofType": null
+              }
+            },
+            {
+              "defaultValue": null,
+              "name": "_neq",
+              "type": {
+                "kind": "ENUM",
+                "name": "tiltseries_frame_subset_enum",
+                "ofType": null
+              }
+            },
+            {
+              "defaultValue": null,
+              "name": "_in",
+              "type": {
+                "kind": "LIST",
+                "name": null,
+                "ofType": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "ENUM",
+                    "name": "tiltseries_frame_subset_enum",
+                    "ofType": null
+                  }
+                }
+              }
+            },
+            {
+              "defaultValue": null,
+              "name": "_nin",
+              "type": {
+                "kind": "LIST",
+                "name": null,
+                "ofType": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "ENUM",
+                    "name": "tiltseries_frame_subset_enum",
+                    "ofType": null
+                  }
+                }
+              }
+            },
+            {
+              "defaultValue": null,
+              "name": "_gt",
+              "type": {
+                "kind": "ENUM",
+                "name": "tiltseries_frame_subset_enum",
+                "ofType": null
+              }
+            },
+            {
+              "defaultValue": null,
+              "name": "_gte",
+              "type": {
+                "kind": "ENUM",
+                "name": "tiltseries_frame_subset_enum",
+                "ofType": null
+              }
+            },
+            {
+              "defaultValue": null,
+              "name": "_lt",
+              "type": {
+                "kind": "ENUM",
+                "name": "tiltseries_frame_subset_enum",
+                "ofType": null
+              }
+            },
+            {
+              "defaultValue": null,
+              "name": "_lte",
+              "type": {
+                "kind": "ENUM",
+                "name": "tiltseries_frame_subset_enum",
+                "ofType": null
+              }
+            },
+            {
+              "defaultValue": null,
+              "name": "_is_null",
+              "type": {
+                "kind": "SCALAR",
+                "name": "Boolean",
+                "ofType": null
+              }
+            }
+          ],
+          "interfaces": null,
+          "kind": "INPUT_OBJECT",
+          "name": "Tiltseries_frame_subset_enumEnumComparators",
+          "possibleTypes": null
+        },
+        {
+          "enumValues": [
+            {
+              "name": "full"
+            },
+            {
+              "name": "even"
+            },
+            {
+              "name": "odd"
+            }
+          ],
+          "fields": null,
+          "inputFields": null,
+          "interfaces": null,
+          "kind": "ENUM",
+          "name": "tiltseries_frame_subset_enum",
           "possibleTypes": null
         },
         {
@@ -8490,6 +8625,9 @@
             },
             {
               "name": "sizeZ"
+            },
+            {
+              "name": "frameSubset"
             },
             {
               "name": "id"
@@ -13559,6 +13697,15 @@
             },
             {
               "defaultValue": null,
+              "name": "frameSubset",
+              "type": {
+                "kind": "ENUM",
+                "name": "orderBy",
+                "ofType": null
+              }
+            },
+            {
+              "defaultValue": null,
               "name": "id",
               "type": {
                 "kind": "ENUM",
@@ -17956,6 +18103,15 @@
               "type": {
                 "kind": "SCALAR",
                 "name": "Int",
+                "ofType": null
+              }
+            },
+            {
+              "args": [],
+              "name": "frameSubset",
+              "type": {
+                "kind": "ENUM",
+                "name": "tiltseries_frame_subset_enum",
                 "ofType": null
               }
             },
@@ -25933,6 +26089,19 @@
                 "kind": "SCALAR",
                 "name": "Int",
                 "ofType": null
+              }
+            },
+            {
+              "args": [],
+              "name": "frameSubset",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "ENUM",
+                  "name": "tiltseries_frame_subset_enum",
+                  "ofType": null
+                }
               }
             }
           ],
@@ -40478,6 +40647,19 @@
             },
             {
               "defaultValue": null,
+              "name": "frameSubset",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "ENUM",
+                  "name": "tiltseries_frame_subset_enum",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "defaultValue": null,
               "name": "id",
               "type": {
                 "kind": "NON_NULL",
@@ -40829,6 +41011,15 @@
               "type": {
                 "kind": "SCALAR",
                 "name": "Int",
+                "ofType": null
+              }
+            },
+            {
+              "defaultValue": null,
+              "name": "frameSubset",
+              "type": {
+                "kind": "ENUM",
+                "name": "tiltseries_frame_subset_enum",
                 "ofType": null
               }
             },

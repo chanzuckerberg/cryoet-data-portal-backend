@@ -91,6 +91,7 @@ def use_factoryboy() -> None:
     )
 
     ts1 = TiltseriesFactory.create(
+        frame_subset="full",
         run=r1,
         deposition=dep1,
         s3_mrc_file="s3://test-public-bucket/20001/RUN1/TiltSeries/RUN1_bin1.mrc",
@@ -101,6 +102,7 @@ def use_factoryboy() -> None:
         https_angle_list="http://localhost:4444/20001/RUN1/TiltSeries/RUN1.rawtlt",
     )
     ts2 = TiltseriesFactory.create(
+        frame_subset="full",
         run=r2,
         deposition=dep1,
         s3_mrc_file="s3://test-public-bucket/20001/RUN2/TiltSeries/RUN2.mrc",
@@ -111,6 +113,7 @@ def use_factoryboy() -> None:
         https_angle_list="http://localhost:4444/20001/RUN2/TiltSeries/RUN2.rawtlt",
     )
     ts3 = TiltseriesFactory.create(
+        frame_subset="full",
         run=r3,
         deposition=dep2,
         s3_mrc_file="s3://test-public-bucket/20002/RUN001/TiltSeries/RUN001.mrc",
@@ -121,6 +124,7 @@ def use_factoryboy() -> None:
         https_angle_list="http://localhost:4444/20002/RUN001/TiltSeries/RUN001.rawtlt",
     )
     ts4 = TiltseriesFactory.create(
+        frame_subset="full",
         run=r4,
         deposition=dep2,
         s3_mrc_file="s3://test-public-bucket/20002/RUN002/TiltSeries/RUN002.mrc",

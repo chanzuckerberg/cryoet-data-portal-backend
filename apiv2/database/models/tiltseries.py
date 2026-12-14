@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, Enum, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from support.enums import tiltseries_microscope_manufacturer_enum
+from support.enums import tiltseries_frame_subset_enum, tiltseries_microscope_manufacturer_enum
 
 from platformics.database.models.base import Base
 from platformics.database.models.file import File
@@ -99,4 +99,7 @@ class Tiltseries(Base):
     size_x: Mapped[int] = mapped_column(Integer, nullable=True)
     size_y: Mapped[int] = mapped_column(Integer, nullable=True)
     size_z: Mapped[int] = mapped_column(Integer, nullable=True)
+    frame_subset: Mapped[tiltseries_frame_subset_enum] = mapped_column(
+        Enum(tiltseries_frame_subset_enum, native_enum=False), nullable=False,
+    )
     id: Mapped[int] = mapped_column(Integer, nullable=False, index=True, autoincrement=True, primary_key=True)
