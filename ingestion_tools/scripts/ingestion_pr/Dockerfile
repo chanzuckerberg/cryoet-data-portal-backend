@@ -1,4 +1,3 @@
-# Slim image for the ingestion-PR SQS worker (Argus/EKS).
 FROM python:3.12-slim
 
 WORKDIR /app

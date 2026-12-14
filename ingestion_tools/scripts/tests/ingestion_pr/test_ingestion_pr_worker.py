@@ -39,7 +39,7 @@ def test_deletes_message_on_success():
     seen = []
     sqs = _run([{"Body": "a-body", "ReceiptHandle": "r1"}], process=seen.append)
     assert sqs.deleted == ["r1"]
-    assert seen == ["a-body"]  # the raw SQS Body is passed straight to process_message
+    assert seen == ["a-body"]
 
 
 def test_keeps_message_when_processing_raises():
