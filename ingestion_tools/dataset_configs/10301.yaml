@@ -327,11 +327,29 @@ frames:
     dose_rate: float {dose_rate}
     is_gain_corrected: false
   sources:
-  - source_glob:
+  - parent_filters:
+      exclude:
+        run:
+        - ^08042022_BrnoKrios_Arctis_grid5_gistest_Position_4$
+        - ^14042022_BrnoKrios_Arctis_grid5_Position_1$
+    source_glob:
       list_glob: '{run_name}/frames/*.eer'
+  - literal:
+      value:
+      - default
+    parent_filters:
+      include:
+        run:
+        - ^08042022_BrnoKrios_Arctis_grid5_gistest_Position_4$
+        - ^14042022_BrnoKrios_Arctis_grid5_Position_1$
 gains:
 - sources:
-  - source_glob:
+  - parent_filters:
+      exclude:
+        run:
+        - ^08042022_BrnoKrios_Arctis_grid5_gistest_Position_4$
+        - ^14042022_BrnoKrios_Arctis_grid5_Position_1$
+    source_glob:
       list_glob: '{run_name}/*.gain'
 identified_objects:
 - metadata:
