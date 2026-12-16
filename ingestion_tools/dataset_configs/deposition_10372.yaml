@@ -292,17 +292,6 @@ annotations:
       glob_string: '{dataset_name}/{run_name}/nucleosome.star'
       is_visualization_default: true
       order: xyz
-    parent_filters:
-      exclude:
-        run:
-        - ^01122021_BrnoKrios_arctis_lam1_pos5$
-        - ^02052022_BrnoKrios_Arctis_grid_hGIS_Position_70$
-        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_15$
-        - ^12052022_BrnoKrios_Arctis_grid_newGISc_Position_16$
-        - ^17072022_BrnoKrios_Arctis_p3ar_grid_Position_35$
-        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_27$
-        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_33$
-        - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_46$
 - metadata:
     annotation_ingest_id: photosystem-ii-1
     annotation_method: Photosystem II was localized by AI voxel-based segmentation with initial angles
