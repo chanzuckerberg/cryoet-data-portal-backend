@@ -11,6 +11,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Default least-privilege;
+permissions:
+  contents: read
+
 jobs:
   run_if:
     if: github.head_ref == 'release-please--branches--main--components--ingestion-pr-worker'
