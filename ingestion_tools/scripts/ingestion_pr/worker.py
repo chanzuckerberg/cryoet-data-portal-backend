@@ -13,6 +13,7 @@ from urllib.parse import quote, unquote_plus
 import boto3
 import requests
 import yaml
+from botocore.config import Config
 from botocore.exceptions import ClientError
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
@@ -37,7 +38,9 @@ ENFORCE_RESERVATIONS = os.getenv("ENFORCE_RESERVATIONS", "false").lower() in ("t
 
 WAIT_TIME_SECONDS: Final = int(os.getenv("SQS_WAIT_TIME_SECONDS", "20"))
 
-s3 = boto3.client("s3")
+# Standard retries (transient throttling/5xx back off and retry) on every AWS client, not just SQS.
+_BOTO_RETRIES = Config(retries={"mode": "standard", "max_attempts": 10})
+s3 = boto3.client("s3", config=_BOTO_RETRIES)
 
 
 class ValidationError(Exception):
@@ -180,7 +183,7 @@ class GitHubIngestionPR:
     def __init__(self):
         if not GITHUB_SECRET_ID:
             raise ConfigError("GITHUB_SECRET_ID is not configured.")
-        secret = boto3.client("secretsmanager").get_secret_value(SecretId=GITHUB_SECRET_ID)
+        secret = boto3.client("secretsmanager", config=_BOTO_RETRIES).get_secret_value(SecretId=GITHUB_SECRET_ID)
         creds = json.loads(secret["SecretString"])
         app_id = str(creds.get("app_id") or "")
         private_key = creds.get("private_key") or ""
@@ -347,18 +350,23 @@ class _Shutdown:
 
 
 def run(*, sqs=None, shutdown=None, queue_url=None, process=None):
-    sqs = sqs or boto3.client("sqs")
+    sqs = sqs or boto3.client("sqs", config=_BOTO_RETRIES)
     shutdown = shutdown or _Shutdown()
     queue_url = queue_url or os.environ["QUEUE_URL"]
     process = process or process_message
 
     logger.info("Polling %s", queue_url)
     while not shutdown.requested:
-        response = sqs.receive_message(
-            QueueUrl=queue_url,
-            MaxNumberOfMessages=1,
-            WaitTimeSeconds=WAIT_TIME_SECONDS,
-        )
+        try:
+            response = sqs.receive_message(
+                QueueUrl=queue_url,
+                MaxNumberOfMessages=1,
+                WaitTimeSeconds=WAIT_TIME_SECONDS,
+            )
+        except Exception:
+            # Client retries already backed off; keep polling instead of letting a receive error exit the pod.
+            logger.exception("receive_message failed; will keep polling.")
+            continue
         for message in response.get("Messages", []):
             try:
                 # Return -> delete. Raise -> leave for redelivery -> DLQ.
@@ -366,7 +374,10 @@ def run(*, sqs=None, shutdown=None, queue_url=None, process=None):
             except Exception:
                 logger.exception("Processing failed; leaving message for retry/DLQ.")
                 continue
-            sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=message["ReceiptHandle"])
+            try:
+                sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=message["ReceiptHandle"])
+            except Exception:
+                logger.exception("delete_message failed; message will be redelivered (processing is idempotent).")
     logger.info("Shutdown complete.")
 
 
