@@ -1,3 +1,4 @@
+import logging
 import os
 from typing import Any
 
@@ -10,6 +11,8 @@ from db_import.importers.deposition import get_deposition
 from db_import.importers.run import RunDBImporter
 
 from platformics.database.models.base import Base
+
+logger = logging.getLogger("db_import")
 
 
 class PerSectionParametersItem(ItemDBImporter):
@@ -117,6 +120,16 @@ class TiltSeriesDBImporter(BaseDBImporter):
         for key in self.config.glob_s3(dir_prefix, file_extension_pattern):
             return key
 
+    def get_angle_list_path(self) -> str | None:
+        # Prefer the angle list that ingestion recorded in the metadata. Globbing returns the first match in lexical
+        # order, which picks a stale copy when a folder still holds an angle list under an older name.
+        if raw_tlt_path := self.metadata.get("raw_tlt_path"):
+            if next(self.config.glob_s3(f"{os.path.dirname(raw_tlt_path)}/", os.path.basename(raw_tlt_path)), None):
+                return raw_tlt_path
+            logger.warning("raw_tlt_path %s in %s does not exist", raw_tlt_path, self.get_metadata_file_path())
+        # Metadata written before ingestion recorded raw_tlt_path
+        return self.get_first_match_file_name("*.rawtlt") or self.get_first_match_file_name("*.tlt")
+
     def get_computed_fields(self) -> dict[str, Any]:
         tilt_max = float(self.metadata["tilt_range"]["max"])
         tilt_min = float(self.metadata["tilt_range"]["min"])
@@ -137,13 +150,9 @@ class TiltSeriesDBImporter(BaseDBImporter):
             extra_data["https_omezarr_dir"] = self.get_https_url(omezarr_path)
             extra_data["file_size_omezarr"] = self.get_file_size(omezarr_path)
 
-        if angle_list := self.get_first_match_file_name("*.rawtlt") or self.get_first_match_file_name("*.tlt"):
+        if angle_list := self.get_angle_list_path():
             extra_data["s3_angle_list"] = self.get_s3_url(angle_list)
             extra_data["https_angle_list"] = self.get_https_url(angle_list)
-
-        if alignment_file_path := self.get_first_match_file_name("*.xf"):
-            extra_data["s3_alignment_file"] = self.get_s3_url(alignment_file_path)
-            extra_data["https_alignment_file"] = self.get_https_url(alignment_file_path)
 
         deposition = get_deposition(self.config, self.metadata.get("deposition_id"))
         extra_data["deposition_id"] = deposition.id
