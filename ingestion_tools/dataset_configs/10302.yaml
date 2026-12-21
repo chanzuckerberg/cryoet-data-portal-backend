@@ -319,6 +319,12 @@ gains:
         - ^27042022_BrnoKrios_Arctis_grid9_hGIS_Position_5$
     source_glob:
       list_glob: chlamy_visual_proteomics/{frame_gain_reference}
+identified_objects:
+- metadata:
+    filter_value: '{run_name}'
+  sources:
+  - source_glob:
+      list_glob: chlamy_visual_proteomics/identified_objects.csv
 rawtilts:
 - sources:
   - source_glob:
@@ -350,7 +356,7 @@ runs:
       name_regex: (.*)
 standardization_config:
   deposition_id: 10300
-  run_data_map_file: chlamy_visual_proteomics/run_to_data_map_vali.tsv
+  run_data_map_file: chlamy_visual_proteomics/run_to_data_map_vali_quality.tsv
   source_prefix: chlamy2/data/
 tiltseries:
 - metadata:
@@ -373,7 +379,7 @@ tiltseries:
     tilt_range:
       max: float {tilt_series_max_tilt}
       min: float {tilt_series_min_tilt}
-    tilt_series_quality: 5
+    tilt_series_quality: int {tilt_series_quality}
     tilt_step: 3.0
     tilting_scheme: dose-symmetric
     total_flux: float {tilt_series_total_flux}
