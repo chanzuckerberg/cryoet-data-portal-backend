@@ -344,6 +344,12 @@ datasets:
       list_glob: 1030?
       match_regex: .*
       name_regex: (.*)
+deposition_keyphotos:
+- sources:
+  - literal:
+      value:
+        snapshot: cryoetportal-rawdatasets-dev/deposition_key_photos/deposition_10372_snapshot.png
+        thumbnail: cryoetportal-rawdatasets-dev/deposition_key_photos/deposition_10372_thumbnail.png
 depositions:
 - metadata:
     authors: *id001
