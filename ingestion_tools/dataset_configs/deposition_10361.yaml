@@ -15,7 +15,7 @@ annotations:
       id: CDPO:0000001
       name: sample
       description: Valid biological specimen volume.
-    annotation_software: copick
+    annotation_software: ArtiaX, copick
     authors: &authors
     - name: Utz Heinrich Ermel
       ORCID: 0000-0003-4685-037X
@@ -32,6 +32,9 @@ annotations:
     - custom_name: copick on GitHub
       link: https://github.com/copick/copick
       link_type: source_code
+    - custom_name: ArtiaX
+      link: https://github.com/FrangakisLab/ArtiaX
+      link_type: source_code
     - custom_name: copick sample_boundaries tutorial
       link: https://copick.github.io/copick/examples/tutorials/sample_boundaries/
       link_type: documentation
@@ -45,12 +48,11 @@ annotations:
 - metadata:
     annotation_ingest_id: valid-sample-segmentation-1
     annotation_method: >-
-      Ground-truth valid-sample specimen boundary as a semantic segmentation mask (label 1 = valid
-      sample). The boundary slab (see the companion valid-sample mesh annotation) was rasterized to a
-      voxel mask with copick (mesh2seg). Where the mask was generated at a coarser voxel spacing than
-      the native portal tomogram it is rescaled to the native tomogram grid on ingest.
+      Ground-truth specimen boundary for the valid biological sample volume, represented as a
+      semantic segmentation mask. The boundary slab was rasterized from the fitted slab surface to a
+      voxel mask using copick (mesh2seg).
     annotation_object: *object
-    annotation_software: copick
+    annotation_software: ArtiaX, copick
     authors: *authors
     dates: *dates
     ground_truth_status: true
