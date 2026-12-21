@@ -2,6 +2,15 @@
 # into 16 existing CryoET Data Portal datasets (single multi-dataset deposition config).
 
 version: 1.3.0
+# Existing portal alignment (the only one on every run). Without it the ingestor falls back to a
+# 'default' alignment: annotations then reference a nonexistent Alignments/101, and rescale fails
+# with TomogramNotFoundError because this config lists no tomograms.
+alignments:
+- sources:
+  - destination_glob:
+      list_glob: '{run_output_path}/Alignments/100/alignment_metadata.json'
+      match_regex: .*
+      name_regex: (.*)
 annotations:
 - metadata:
     annotation_ingest_id: valid-sample-mesh-1
