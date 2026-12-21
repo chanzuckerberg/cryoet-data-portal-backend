@@ -24,8 +24,8 @@ annotations:
       corresponding_author_status: true
     dates: &dates
       deposition_date: '2026-07-14'
-      last_modified_date: '2026-07-14'
-      release_date: '2026-07-14'
+      last_modified_date: '2026-12-21'
+      release_date: '2026-12-21'
     ground_truth_status: true
     method_type: hybrid
     method_links: &method_links
@@ -136,14 +136,407 @@ depositions:
       value:
       - 10361
 runs:
+# Only the runs listed in run_to_data_map.tsv: other runs of these datasets have no
+# boundary data, and {deposit_dir} cannot be resolved for them.
 - sources:
-  - destination_glob:
-      list_glob: '{dataset_output_path}/*'
-      match_regex: .*
-      name_regex: (.*)
-    exclude:
-    - Images
-    - dataset_metadata.json
+  - literal:
+      value:
+      - 'TS_0001'
+      - 'TS_0002'
+      - 'TS_0003'
+      - 'TS_0004'
+      - 'TS_0005'
+      - 'TS_0006'
+      - 'TS_0007'
+      - 'TS_0008'
+      - 'TS_0009'
+      - 'TS_0010'
+    parent_filters:
+      include:
+        dataset:
+        - '10001'
+  - literal:
+      value:
+      - 'TS_001'
+      - 'TS_004'
+      - 'TS_023'
+      - 'TS_028'
+      - 'TS_032'
+      - 'TS_057'
+      - 'TS_087'
+      - 'TS_089'
+      - 'TS_102'
+      - 'TS_122'
+      - 'TS_124'
+      - 'TS_125'
+      - 'TS_136'
+      - 'TS_138'
+      - 'TS_139'
+      - 'TS_140'
+      - 'TS_154'
+      - 'TS_162'
+      - 'TS_163'
+      - 'TS_172'
+    parent_filters:
+      include:
+        dataset:
+        - '10006'
+  - literal:
+      value:
+      - 'ay08102021_grid_1_atc_lamella1_pos11'
+      - 'ay08102021_grid_1_atc_lamella1_pos9'
+      - 'ay08102021_grid_2_lamella2_pos8'
+      - 'ay08102021_grid_2_lamella2_pos9'
+      - 'ay08102021_grid_2_lamella3_pos3'
+      - 'ay08102021_grid_2_lamella5_pos10'
+      - 'ay08102021_grid_3_lamella2_pos6'
+      - 'ay08102021_grid_3_lamella3_pos15'
+      - 'ay08102021_grid_3_lamella5_pos44'
+      - 'ay08102021_grid_na_lamella2_pos2'
+      - 'ay18112021_grid2_lamella1_position4'
+      - 'ay18112021_grid2_lamella4_position10'
+      - 'ay18112021_gridX_lamella1_pos8'
+      - 'ay18112021_gridX_lamella1_pos9'
+      - 'ay18112021_gridX_lamella2_pos4'
+      - 'ay18112021_gridX_lamella3_pos4'
+      - 'ay18112021_gridX_lamella4_pos4'
+      - 'ay18112021_gridX_lamella4_pos8'
+      - 'ay18112021_gridX_lamella6_pos1'
+      - 'ay18112021_gridX_lamella6_pos2'
+      - 'ay18112021_gridX_lamella6_pos3'
+      - 'ay18112021_gridX_lamella6_pos7'
+      - 'ay18112021_gridX_lamella8_pos11'
+      - 'ay18112021_gridX_lamella8_pos16'
+      - 'ay18112021_gridX_lamella8_pos17'
+      - 'ay18112021_gridX_lamella8_pos20'
+      - 'ay18112021_gridX_lamella8_pos5'
+      - 'ay18112021_gridX_lamella9_pos5'
+      - 'ay19102021_grid_2_atc_lamella1_position2'
+      - 'ay19102021_grid_3_atc_lamella1_position3'
+      - 'ay19102021_grid_3_atc_lamella3_position5'
+      - 'ay22112021_grid3_lamella2_pos21'
+      - 'ay22112021_grid3_lamella2_pos28'
+      - 'ay22112021_grid3_lamella2_pos30'
+      - 'ay22112021_grid3_lamella2_pos31'
+      - 'ay22112021_grid3_lamella2_pos35'
+      - 'ay22112021_grid3_lamella2_pos43'
+    parent_filters:
+      include:
+        dataset:
+        - '10007'
+  - literal:
+      value:
+      - '01122021_BrnoKrios_arctis_lam1_pos4'
+      - '01122021_BrnoKrios_arctis_lam1_pos5'
+      - '01122021_BrnoKrios_arctis_lam2_pos13'
+      - '01122021_BrnoKrios_arctis_lam3_pos27'
+      - '06042022_BrnoKrios_Arctis_grid7_Position_29'
+      - '08042022_BrnoKrios_Arctis_grid5_gistest_Position_4'
+      - '12052022_BrnoKrios_Arctis_grid_newGISc_Position_38'
+      - '14042022_BrnoKrios_Arctis_grid5_Position_1'
+      - '15042022_BrnoKrios_Arctis_grid9_Position_32'
+      - '15042022_BrnoKrios_Arctis_grid9_Position_65'
+      - '17072022_BrnoKrios_Arctis_p3ar_grid_Position_101'
+      - '17072022_BrnoKrios_Arctis_p3ar_grid_Position_35'
+      - '17072022_BrnoKrios_Arctis_p3ar_grid_Position_68'
+      - '17072022_BrnoKrios_Arctis_p3ar_grid_Position_76'
+      - '27042022_BrnoKrios_Arctis_grid9_hGIS_Position_13'
+      - '27042022_BrnoKrios_Arctis_grid9_hGIS_Position_33'
+      - '27042022_BrnoKrios_Arctis_grid9_hGIS_Position_44'
+      - '27042022_BrnoKrios_Arctis_grid9_hGIS_Position_7'
+    parent_filters:
+      include:
+        dataset:
+        - '10301'
+  - literal:
+      value:
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_1'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_11'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_12'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_13'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_17'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_19'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_2'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_20'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_21'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_22'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_23'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_24'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_25'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_26'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_27'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_29'
+      - '01082023_BrnoKrios_Arctis_WebUI_Position_3'
+      - '10092023_NNPK_Arctis_WebUI_Ron_grid5_Position_2'
+      - '10092023_NNPK_Arctis_WebUI_Ron_grid8_Position_4'
+      - '10092023_NNPK_Arctis_WebUI_Ron_grid9_Position_4'
+      - '22082023_chlamy_BrnoKrios_Xe_WebUI_Position_142'
+      - '22082023_chlamy_BrnoKrios_Xe_WebUI_Position_144'
+      - '22082023_chlamy_BrnoKrios_Xe_WebUI_Position_148'
+      - '22082023_chlamy_BrnoKrios_Xe_WebUI_Position_153'
+      - '22082023_chlamy_BrnoKrios_Xe_WebUI_Position_159'
+      - '22082023_chlamy_BrnoKrios_Xe_WebUI_Position_161'
+      - '22082023_chlamy_BrnoKrios_Xe_WebUI_Position_164'
+      - '31082023_NNPKrios_Arctic_Autotem_Position_3'
+      - '31082023_NNPKrios_Arctic_Autotem_Position_30'
+      - '31082023_NNPKrios_Arctic_Autotem_Position_39'
+      - '31082023_NNPKrios_Arctic_Autotem_Position_41'
+      - '31082023_NNPKrios_Arctic_Autotem_Position_49'
+    parent_filters:
+      include:
+        dataset:
+        - '10302'
+  - literal:
+      value:
+      - 'ts_003'
+      - 'ts_004'
+      - 'ts_005'
+      - 'ts_007'
+      - 'ts_008'
+      - 'ts_009'
+      - 'ts_014'
+      - 'ts_015'
+      - 'ts_016'
+      - 'ts_017'
+    parent_filters:
+      include:
+        dataset:
+        - '10430'
+  - literal:
+      value:
+      - '24jun17a_Position_10'
+      - '24jun17a_Position_11'
+      - '24jun17a_Position_11_2'
+      - '24jun17a_Position_11_4'
+      - '24jun17a_Position_11_7'
+      - '24jun17a_Position_12'
+      - '24jun17a_Position_12_2'
+      - '24jun17a_Position_12_3'
+      - '24jun17a_Position_13'
+      - '24jun17a_Position_13_2'
+      - '24jun17a_Position_13_3'
+      - '24jun17a_Position_14'
+      - '24jun17a_Position_14_2'
+      - '24jun17a_Position_14_6'
+      - '24jun17a_Position_15'
+      - '24jun17a_Position_15_4'
+      - '24jun17a_Position_15_5'
+      - '24jun17a_Position_15_6'
+      - '24jun17a_Position_16'
+      - '24jun17a_Position_16_3'
+      - '24jun17a_Position_16_4'
+      - '24jun17a_Position_16_5'
+      - '24jun17a_Position_17'
+      - '24jun17a_Position_17_2'
+      - '24jun17a_Position_7_2'
+      - '24jun17a_Position_8_2'
+      - '24jun17a_Position_8_4'
+      - '24jun17a_Position_8_5'
+      - '24jun17a_Position_9'
+      - '24jun17a_Position_9_4'
+      - '24jun17a_Position_9_7'
+    parent_filters:
+      include:
+        dataset:
+        - '10458'
+  - literal:
+      value:
+      - '24aug30a_Position_10'
+      - '24aug30a_Position_100_4'
+      - '24aug30a_Position_100_5'
+      - '24aug30a_Position_101'
+      - '24aug30a_Position_101_4'
+      - '24aug30a_Position_101_5'
+      - '24aug30a_Position_103'
+      - '24aug30a_Position_104_2'
+      - '24aug30a_Position_104_3'
+      - '24aug30a_Position_105'
+      - '24aug30a_Position_105_3'
+      - '24aug30a_Position_106'
+      - '24aug30a_Position_106_4'
+      - '24aug30a_Position_106_6'
+      - '24aug30a_Position_107'
+      - '24aug30a_Position_107_2'
+      - '24aug30a_Position_107_3'
+      - '24aug30a_Position_108'
+      - '24aug30a_Position_108_2'
+      - '24aug30a_Position_109'
+      - '24aug30a_Position_109_2'
+      - '24aug30a_Position_109_4'
+      - '24aug30a_Position_10_3'
+      - '24aug30a_Position_10_5'
+      - '24aug30a_Position_113'
+      - '24aug30a_Position_11_2'
+      - '24aug30a_Position_11_3'
+      - '24aug30a_Position_11_4'
+      - '24aug30a_Position_120'
+    parent_filters:
+      include:
+        dataset:
+        - '10461'
+  - literal:
+      value:
+      - '210610_Lamela3_Position_45'
+      - '210610_Lamela3_Position_55'
+      - '210610_Lamela7_Position_17'
+      - 'Position_21'
+    parent_filters:
+      include:
+        dataset:
+        - '10473'
+  - literal:
+      value:
+      - '210614_lamella1_Position_11'
+      - '210614_lamella5_Position_22'
+      - '210614_lamella5_Position_27'
+      - '210614_lamella5_Position_31'
+      - '210614_lamella5_Position_34'
+      - '210614_lamella5_Position_36'
+      - '210614_lamella5_Position_41'
+      - '210616_day4_lam8_position_5'
+    parent_filters:
+      include:
+        dataset:
+        - '10474'
+  - literal:
+      value:
+      - '20221005_P2_ts_005'
+      - '20221005_P2_ts_006'
+      - '20221005_P2_ts_007'
+      - '20221005_P3_ts_002'
+      - '20221005_P3_ts_006'
+      - '20221005_P4_ts_002'
+      - '20221019_P2_ts_005'
+      - '20221019_P4_ts_002'
+      - '20221019_P4_ts_008'
+      - '20221019_P5_ts_003'
+      - '20221109_P4_ts_005'
+      - '20221109_P8_ts_007'
+      - '20230412_P3_ts_009'
+      - '20230412_P5_ts_006'
+      - '20230412_P8_ts_002'
+    parent_filters:
+      include:
+        dataset:
+        - '10475'
+  - literal:
+      value:
+      - '20220718_P11_ts_002'
+      - '20220718_P11_ts_003'
+      - '20220718_P11_ts_004'
+      - '20220718_P11_ts_005'
+      - '20220718_P11_ts_006'
+      - '20220718_P11_ts_008'
+      - '20220718_P7_ts_004'
+      - '20230314_P1_ts_003'
+      - '20230314_P1_ts_005'
+      - '20230314_P1_ts_006'
+      - '20230314_P2_ts_008'
+      - '20230314_P2_ts_010'
+      - '20230314_P6_ts_002'
+      - '20230314_P6_ts_005'
+      - '20230314_P6_ts_009'
+    parent_filters:
+      include:
+        dataset:
+        - '10476'
+  - literal:
+      value:
+      - 'cent1'
+      - 'cent10'
+      - 'cent11'
+      - 'cent12'
+      - 'cent3'
+      - 'cent4'
+      - 'cent6'
+      - 'cent7'
+      - 'cent8'
+      - 'cent9'
+    parent_filters:
+      include:
+        dataset:
+        - '10477'
+  - literal:
+      value:
+      - 'pol7-4_lam1_ts1'
+      - 'pol7-4_lam1_ts11'
+      - 'pol7-4_lam1_ts2'
+      - 'pol7-4_lam1_ts4'
+      - 'pol7-4_lam1_ts5'
+      - 'pol7-4_lam1_ts6'
+      - 'pol7-4_lam1_ts7'
+      - 'pol9-3_lam1_ts1'
+      - 'pol9-3_lam1_ts2'
+      - 'pol9-3_lam1_ts3'
+      - 'pol9-3_lam1_ts4'
+      - 'pol9-3_lam1_ts5'
+      - 'pol9-3_lam1_ts6'
+      - 'pol9-3_lam1_ts7'
+      - 'pol9-4_lam1_ts1'
+    parent_filters:
+      include:
+        dataset:
+        - '10479'
+  - literal:
+      value:
+      - '9x9_ts_01_sort'
+      - '9x9_ts_02_sort'
+      - '9x9_ts_03_sort'
+      - '9x9_ts_04_sort'
+      - '9x9_ts_05_sort'
+      - '9x9_ts_06_sort'
+      - '9x9_ts_07_sort'
+      - '9x9_ts_08_sort'
+      - '9x9_ts_09_sort'
+      - '9x9_ts_10_sort'
+      - '9x9_ts_11_sort'
+      - '9x9_ts_12_sort'
+      - '9x9_ts_13_sort'
+      - '9x9_ts_14_sort'
+      - '9x9_ts_15_sort'
+      - '9x9_ts_16_sort'
+      - '9x9_ts_17_sort'
+      - '9x9_ts_18_sort'
+      - '9x9_ts_19_sort'
+      - '9x9_ts_20_sort'
+      - '9x9_ts_21_sort'
+      - '9x9_ts_22_sort'
+      - '9x9_ts_23_sort'
+      - '9x9_ts_24_sort'
+      - '9x9_ts_25_sort'
+    parent_filters:
+      include:
+        dataset:
+        - '10498'
+  - literal:
+      value:
+      - 'Whopper001'
+      - 'Whopper002'
+      - 'Whopper003'
+      - 'Whopper004'
+      - 'Whopper006'
+      - 'Whopper008'
+      - 'Whopper009'
+      - 'Whopper011'
+      - 'Whopper012'
+      - 'Whopper013'
+      - 'Whopper014'
+      - 'Whopper017'
+      - 'Whopper019'
+      - 'Whopper020'
+      - 'Whopper021'
+      - 'Whopper024'
+      - 'Whopper025'
+      - 'Whopper026'
+      - 'Whopper027'
+      - 'Whopper028'
+      - 'Whopper029'
+      - 'Whopper030'
+      - 'Whopper031'
+    parent_filters:
+      include:
+        dataset:
+        - '10510'
 standardization_config:
   deposition_id: 10361
   run_data_map_file: run_to_data_map.tsv
