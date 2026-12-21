@@ -244,7 +244,9 @@ annotations:
       is_visualization_default: true
       mask_label: 1
 collection_metadata:
-- sources:
+- metadata:
+    acquisition_order_from_datetime: true
+  sources:
   - source_glob:
       list_glob: '{mdoc_glob}'
 dataset_keyphotos:

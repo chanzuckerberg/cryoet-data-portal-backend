@@ -1,5 +1,6 @@
 import json
 import os.path
+from copy import deepcopy
 from os.path import basename
 from typing import Callable
 
@@ -174,6 +175,96 @@ def test_alignment_import_item(
         "x_rotation_offset": -2.3,
     }
     validate_metadata(expected, output_prefix)
+
+
+@pytest.mark.parametrize(
+    "excluded_sections, run_data, expected_z_indices",
+    [
+        (None, None, [0, 1, 2]),  # not set
+        ("2", None, [0, 2]),  # literal, 1-based
+        ("1,3", None, [1]),
+        ("1-2", None, [2]),
+        ("{excluded_sections}", {"excluded_sections": "3"}, [0, 1]),  # from the run data map
+        ("{excluded_sections}", {"excluded_sections": ""}, [0, 1, 2]),  # empty run data map value excludes nothing
+    ],
+)
+def test_alignment_import_excluded_sections(
+    config_generator: Callable[[str], DepositionImportConfig],
+    s3_client: S3Client,
+    test_output_bucket: str,
+    excluded_sections: str | None,
+    run_data: dict | None,
+    expected_z_indices: list[int],
+) -> None:
+    config = config_generator("dataset1.yaml")
+    alignment_config = deepcopy(config.get_object_configs("alignment"))
+    if excluded_sections is not None:
+        alignment_config[0]["excluded_sections"] = excluded_sections
+    config._set_object_configs("alignment", alignment_config)
+    parents = get_parents(config)
+    run_name = parents.get("run").name
+    if run_data is not None:
+        config.run_data_map = {run_name: run_data}
+
+    for alignment in AlignmentImporter.finder(config, **parents):
+        alignment.import_item()
+        alignment.import_metadata()
+
+    key = os.path.join("output", parents.get("dataset").name, run_name, "Alignments", "100", "alignment_metadata.json")
+    actual = json.loads(get_data_from_s3(s3_client, test_output_bucket, key).read())
+    assert [psap["z_index"] for psap in actual["per_section_alignment_parameters"]] == expected_z_indices
+
+
+@pytest.mark.parametrize(
+    "excluded_sections, run_data",
+    [
+        ("0", None),  # not 1-based
+        ("{excluded_sections}", {"something_else": "1"}),  # template not resolvable
+    ],
+)
+def test_alignment_import_excluded_sections_invalid(
+    config_generator: Callable[[str], DepositionImportConfig],
+    excluded_sections: str,
+    run_data: dict | None,
+) -> None:
+    config = config_generator("dataset1.yaml")
+    alignment_config = deepcopy(config.get_object_configs("alignment"))
+    alignment_config[0]["excluded_sections"] = excluded_sections
+    config._set_object_configs("alignment", alignment_config)
+    parents = get_parents(config)
+    if run_data is not None:
+        config.run_data_map = {parents.get("run").name: run_data}
+
+    with pytest.raises(ValueError):
+        list(AlignmentImporter.finder(config, **parents))
+
+
+def test_alignment_import_imod_command_files(
+    config_generator: Callable[[str], DepositionImportConfig],
+    s3_client: S3Client,
+    test_output_bucket: str,
+) -> None:
+    """tilt.com and newst.com keep distinct names, and the tilt.com EXCLUDELIST still applies."""
+    config = config_generator("dataset1.yaml")
+    alignment_config = deepcopy(config.get_object_configs("alignment"))
+    alignment_config[0]["sources"][0]["source_multi_glob"]["list_globs"].append("alignments/imod_com/{run_name}/*.com")
+    config._set_object_configs("alignment", alignment_config)
+    parents = get_parents(config)
+    run_name = parents.get("run").name
+
+    for alignment in AlignmentImporter.finder(config, **parents):
+        alignment.import_item()
+        alignment.import_metadata()
+
+    prefix = os.path.join(parents.get("dataset").name, run_name, "Alignments", "100")
+    output_files = {basename(item) for item in list_dir(s3_client, test_output_bucket, os.path.join("output", prefix))}
+    assert {f"{run_name}_tilt.com", f"{run_name}_newst.com"} <= output_files
+    assert f"{run_name}.com" not in output_files
+    key = os.path.join("output", prefix, "alignment_metadata.json")
+    actual = json.loads(get_data_from_s3(s3_client, test_output_bucket, key).read())
+    assert f"{prefix}/{run_name}_tilt.com" in actual["files"]
+    assert f"{prefix}/{run_name}_newst.com" in actual["files"]
+    assert [psap["z_index"] for psap in actual["per_section_alignment_parameters"]] == [0, 2]  # EXCLUDELIST 2
 
 
 @pytest.mark.parametrize(

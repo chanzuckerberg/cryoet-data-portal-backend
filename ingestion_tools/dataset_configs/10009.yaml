@@ -202,7 +202,9 @@ annotations:
       is_visualization_default: true
       order: xyz
 collection_metadata:
-- sources:
+- metadata:
+    acquisition_order_from_datetime: true
+  sources:
   - source_glob:
       list_glob: Tomo{run_name}/raw_data/mdocs/{run_name}_vali.mrc.mdoc
 dataset_keyphotos:

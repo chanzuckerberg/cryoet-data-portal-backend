@@ -1,5 +1,5 @@
 import os.path
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, Iterator, Optional
 
 from common.alignment_converter import alignment_converter_factory
 from common.config import DepositionImportConfig
@@ -7,6 +7,7 @@ from common.exceptions import TomogramNotFoundError
 from common.finders import MultiSourceFileFinder
 from common.id_helper import IdentifierHelper
 from common.metadata import AlignmentMetadata
+from common.sections import resolve_excluded_sections
 from importers.base_importer import BaseFileImporter
 from importers.tiltseries import TiltSeriesImporter
 from importers.voxel_spacing import VoxelSpacingImporter
@@ -68,6 +69,30 @@ class AlignmentImporter(BaseFileImporter):
             self.get_output_path(),
         )
 
+    @classmethod
+    def _finder_execution(
+        cls,
+        finder_configs: list[dict],
+        config: DepositionImportConfig,
+        **parents: dict[str, Any],
+    ) -> Iterator["AlignmentImporter"]:
+        # excluded_sections sits next to metadata/sources on the alignment entry, so attach it per entry.
+        for finder_config in finder_configs:
+            for item in super()._finder_execution([finder_config], config, **parents):
+                item.set_excluded_sections(finder_config.get("excluded_sections"))
+                yield item
+
+    def set_excluded_sections(self, excluded_sections: str | None) -> None:
+        """
+        Leaves the given tilt-series sections out of the per-section alignment parameters.
+        :param excluded_sections: 1-based IMOD-style ranges (e.g. "1-5,57"), optionally a run data map template.
+        """
+        self.converter.excluded_sections = resolve_excluded_sections(
+            self.config,
+            self.parents["run"].name,
+            excluded_sections,
+        )
+
     def import_metadata(self) -> None:
         if not self.is_import_allowed():
             print(f"Skipping import of {self.name} metadata")
@@ -97,7 +122,13 @@ class AlignmentImporter(BaseFileImporter):
     def get_dest_filename(self, path: str) -> str | None:
         if not path:
             return None
-        return os.path.join(self.get_output_path(), self.parents["run"].name + os.path.splitext(path)[1])
+        run_name = self.parents["run"].name
+        stem, ext = os.path.splitext(os.path.basename(path))
+        if ext == ".com":
+            # IMOD command files are told apart by program (tilt.com, newst.com) and the converter finds them by that
+            # suffix, so keep it: {run}_tilt.com, {run}_newst.com. {run}.com would make them overwrite each other.
+            return os.path.join(self.get_output_path(), f"{run_name}_{stem.split('_')[-1]}{ext}")
+        return os.path.join(self.get_output_path(), run_name + ext)
 
     def get_extra_metadata(self) -> dict:
         extra_metadata = {

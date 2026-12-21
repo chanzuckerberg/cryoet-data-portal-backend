@@ -10,7 +10,9 @@ alignments:
             - "{run_name}.tlt"
             - "{run_name}.xf"
 collection_metadata:
-  - sources:
+  - metadata:
+      acquisition_order_from_datetime: true
+    sources:
       - source_glob:
           list_glob: "{run_name}.mdoc"
 dataset_keyphotos:
