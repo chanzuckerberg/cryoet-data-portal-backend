@@ -1,8 +1,9 @@
 name: Docker Build Ingestion-PR Worker
 
 on:
-  pull_request:
-    types: [ opened, synchronize ]
+  push:
+    branches:
+      - release-please--branches--main--components--ingestion-pr-worker
     paths:
       - 'ingestion_tools/scripts/ingestion_pr/**'
       - '!ingestion_tools/scripts/ingestion_pr/.infra/**'
@@ -12,6 +13,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# argus-docker-build@v6's build-docker job requires pull-requests/issues write; granting less fails the run.
 permissions:
   id-token: write
   contents: read
@@ -22,9 +24,9 @@ jobs:
   worker_argus_builder:
     uses: chanzuckerberg/github-actions/.github/workflows/argus-docker-build.yaml@v6
     secrets: inherit
-    if: github.event.sender.type != 'Bot'
     with:
       envs: staging
+      branches_include: release-please--branches--main--components--ingestion-pr-worker
       force_update_manifests: true
       images: |
         {

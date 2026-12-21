@@ -1,3 +1,4 @@
 {
-  "apiv2": "1.25.3"
+  "apiv2": "1.25.3",
+  "ingestion_tools/scripts/ingestion_pr": "0.0.0"
 }

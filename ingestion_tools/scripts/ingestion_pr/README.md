@@ -40,17 +40,32 @@ provisioned outside this repo.
 
 ## Deploy
 
-The worker runs as a long-running SQS consumer on EKS.
+The worker runs as a long-running SQS consumer on EKS, deployed as its own **standalone Argus
+app** (decoupled from apiv2's stack).
 
-1. The container image is built and pushed by
-   [`docker-build-ingestion-pr-worker.yaml`](../../../.github/workflows/docker-build-ingestion-pr-worker.yaml)
-   on PRs that touch this directory.
-2. It deploys to staging as its own **standalone Argus app** from this directory's
-   `.infra/staging/values.yaml` (decoupled from apiv2's stack); its SQS queue, dead-letter queue,
-   IRSA role, and the S3 `ingest.ready` notification are provisioned in
-   [`cryoet-infra`](https://github.com/chanzuckerberg/cryoet-infra).
+**TL;DR**
 
-The image pins `requests`, `pyyaml`, `cryptography`, and `boto3` in `requirements.txt`.
+- Merging a `feat`/`fix` PR that touches this directory opens this worker's own release-please PR.
+- That release PR builds the image and deploys it to **staging**.
+
+**How this works:**
+
+1. Merging a PR to `main` with a conventional-commit title of `feat`, `fix`, or a breaking change
+   (`chore` doesn't count) triggers [release-please](https://github.com/googleapis/release-please/),
+   which opens (or updates) this worker's own release PR on
+   `release-please--branches--main--components--ingestion-pr-worker`, separate from apiv2's.
+2. Pushes to that release branch build a new staging image via
+   [`docker-build-ingestion-pr-worker.yaml`](../../../.github/workflows/docker-build-ingestion-pr-worker.yaml),
+   which writes the new image sha to `.infra/staging/values.yaml` on the release branch.
+3. That tag commit updates the release PR, which triggers
+   [`argus-stack-staging-upsert-ingestion-pr-worker.yaml`](../../../.github/workflows/argus-stack-staging-upsert-ingestion-pr-worker.yaml)
+   to deploy the new image to staging.
+4. Merging the release PR brings the image sha onto `main` and records the release.
+
+The app deploys from this directory's `.infra/staging/values.yaml`; its SQS queue, dead-letter
+queue, IRSA role, and the S3 `ingest.ready` notification are provisioned in
+[`cryoet-infra`](https://github.com/chanzuckerberg/cryoet-infra). The image pins `requests`,
+`pyyaml`, `cryptography`, and `boto3` in `requirements.txt`.
 
 ## Validation
 

@@ -10,6 +10,7 @@ concurrency:
 
 jobs:
   prod_stack_upsert:
+    if: startsWith(github.event.release.tag_name, 'apiv2-')
     runs-on: ARM64
     permissions:
       id-token: write

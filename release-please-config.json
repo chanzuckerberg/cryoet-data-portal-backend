@@ -1,4 +1,5 @@
 {
+  "separate-pull-requests": true,
   "packages": {
     "apiv2": {
       "package-name": "apiv2",
@@ -9,6 +10,22 @@
       "draft": false,
       "prerelease": false,
       "pull-request-footer": "Merging this PR will deploy these APIv2 changes to production. [See the docs](https://github.com/chanzuckerberg/cryoet-data-portal-backend/blob/main/apiv2/README.md#updating-stagingprod) for more information",
+      "changelog-sections": [
+        {"type": "feat", "section": "Features"},
+        {"type": "fix", "section": "Bug Fixes"},
+        {"type": "chore", "section": "Miscellaneous Chores"}
+      ]
+    },
+    "ingestion_tools/scripts/ingestion_pr": {
+      "package-name": "ingestion-pr-worker",
+      "component": "ingestion-pr-worker",
+      "changelog-path": "CHANGELOG.md",
+      "release-type": "simple",
+      "bump-minor-pre-major": false,
+      "bump-patch-for-minor-pre-major": false,
+      "draft": false,
+      "prerelease": false,
+      "pull-request-footer": "Updates to this PR build the ingestion-PR worker image and deploy it to staging. Merging records the release on main. [See the docs](https://github.com/chanzuckerberg/cryoet-data-portal-backend/blob/main/ingestion_tools/scripts/ingestion_pr/README.md#deploy) for more information",
       "changelog-sections": [
         {"type": "feat", "section": "Features"},
         {"type": "fix", "section": "Bug Fixes"},
