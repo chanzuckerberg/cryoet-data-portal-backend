@@ -19,7 +19,6 @@ from pydantic import (
     model_serializer,
 )
 
-
 metamodel_version = "None"
 version = "1.1.0"
 
@@ -759,6 +758,14 @@ class AnnotationFileShapeTypeEnum(str, Enum):
     InstanceSegmentation = "InstanceSegmentation"
     """
     A volume with labels for multiple instances
+    """
+    InstanceSegmentationMask = "InstanceSegmentationMask"
+    """
+    A mask with labels for multiple instances
+    """
+    Mesh = "Mesh"
+    """
+    A triangular surface mesh
     """
     GlobalCaption = "GlobalCaption"
     """

@@ -336,5 +336,7 @@ voxel_spacings:
 - sources:
   - destination_glob:
       list_glob: '{run_output_path}/Reconstructions/VoxelSpacing*'
-      match_regex: .*
+      # These annotations are rescaled onto each run's original tomogram spacing. Skip VoxelSpacing20.000, which holds
+      # the 20 A re-binned tomograms of deposition 10350 (POPSICLE) and must not receive copies of these annotations.
+      match_regex: 'VoxelSpacing(?!20\.000$)'
       name_regex: VoxelSpacing(.*)

@@ -28,7 +28,7 @@ httpx = "^0.27.0"
 
 [tool.poetry.dependencies]
 python = "^3.12"
-fastapi = "^0.115.0"
+fastapi = "^0.133.0"
 # biopython 1.83 fails installation on m1 macs. The issue is fixed upstream so we're pinning to a specific commit until the next release.
 biopython = { git = "https://github.com/biopython/biopython.git", rev = "e0731edc892b653dee10b1f68acf795086e6f3f0" }
 asyncpg = "^0.28.0"
@@ -37,8 +37,8 @@ sgqlc = "^16.3"
 psycopg-binary = "^3.1.9"
 cerbos = "^0.10.0"
 pydantic = ">=2.1.1,<2.11"
-pydantic-settings = "^2.0.2"
-jwcrypto = "^1.5.6"
+pydantic-settings = "^2.14.2"
+jwcrypto = "^1.5.7"
 uuid6 = "^2023.5.2"
 types-requests = "^2.31.0.2"
 boto3 = "^1.28.43"
@@ -48,10 +48,10 @@ linkml = "^1.9.6"
 strcase = "^1.0.0"
 linkml-runtime = "^1.6.0"
 sqlalchemy_utils = "^0.41.1"
-strawberry-graphql = "0.257.0"
+strawberry-graphql = "0.328.0"
 typer = "^0.12.3"
 libcst = "^1.4.0"
-s3fs = "^2024.9.0"
+s3fs = "^2026.6.0"
 h11 = "^0.16.0"
 
 [build-system]
