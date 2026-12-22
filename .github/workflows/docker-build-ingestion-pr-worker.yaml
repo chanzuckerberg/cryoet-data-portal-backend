@@ -1,0 +1,45 @@
+name: Docker Build Ingestion-PR Worker
+
+on:
+  push:
+    branches:
+      - release-please--branches--main--components--ingestion-pr-worker
+    paths:
+      - 'ingestion_tools/scripts/ingestion_pr/**'
+      - '!ingestion_tools/scripts/ingestion_pr/.infra/**'
+      - '.github/workflows/docker-build-ingestion-pr-worker.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# argus-docker-build@v6's build-docker job requires pull-requests/issues write; granting less fails the run.
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  worker_argus_builder:
+    uses: chanzuckerberg/github-actions/.github/workflows/argus-docker-build.yaml@v6
+    secrets: inherit
+    with:
+      envs: staging
+      branches_include: release-please--branches--main--components--ingestion-pr-worker
+      force_update_manifests: true
+      images: |
+        {
+          "ingestion-pr-worker": {
+            "context": "ingestion_tools/scripts/ingestion_pr",
+            "dockerfile": "ingestion_tools/scripts/ingestion_pr/Dockerfile",
+            "argus_root": "ingestion_tools/scripts/ingestion_pr",
+            "path_filters": [
+              [
+                "ingestion_tools/scripts/ingestion_pr/**",
+                "!ingestion_tools/scripts/ingestion_pr/.infra/**"
+              ],
+              ".github/workflows/docker-build-ingestion-pr-worker.yaml"
+            ]
+          }
+        }

@@ -1,0 +1,39 @@
+name: Update ingestion-PR worker staging
+
+on:
+  pull_request:
+    types: [ opened, synchronize ]
+    paths:
+      - 'ingestion_tools/scripts/ingestion_pr/.infra/common.yaml'
+      - 'ingestion_tools/scripts/ingestion_pr/.infra/staging/values.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Default least-privilege;
+permissions:
+  contents: read
+
+jobs:
+  run_if:
+    if: github.head_ref == 'release-please--branches--main--components--ingestion-pr-worker'
+    runs-on: ARM64
+    steps:
+      - run: echo "The head branch of this PR is the ingestion-PR worker release please branch"
+
+  staging_stack_upsert:
+    needs: run_if
+    runs-on: ARM64
+    permissions:
+      id-token: write
+      issues: write
+      pull-requests: write
+
+    steps:
+      - name: Update Staging Stack
+        uses: chanzuckerberg/argus-artifacts/ci/packages/create-stack@v0
+        with:
+          appName: cryoet-ingestion-promoter
+          envName: staging
+          postStackDetails: comment
