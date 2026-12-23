@@ -1,0 +1,287 @@
+# CryoET Data Portal ingestion config -- dataset 10544, deposition 10371
+version: 1.1.0
+standardization_config:
+  deposition_id: 10371
+  run_data_map_file: run_to_data_map_10544_v2.tsv
+  source_prefix: baris_gunduz_11_2026/
+datasets:
+- metadata:
+    dataset_identifier: 10544
+    dataset_title: In situ cryo-ET of the symbiotic light organ of the Hawaiian bobtail squid colonized by Vibrio
+      fischeri
+    dataset_description: Cryo-electron tomograms of the light organ of juvenile Hawaiian bobtail squid (Euprymna
+      scolopes) colonized by GFP-labelled Vibrio fischeri ES401, prepared by high-pressure freezing, fluorescence-guided
+      Serial Lift-Out and cryo-FIB milling. The tomograms show the crypt epithelium and surrounding host tissue
+      together with the bacterial symbionts in the crypt spaces, including the contact zone between host microvilli
+      and bacteria, vesicles, flagella, haemocyanin and acetyl-CoA carboxylase filament arrays. Tilt series come
+      from two acquisition sessions, collected with a 2° increment at 2 e-/Å² per tilt (July 2024) and a 3° increment
+      at 3 e-/Å² per tilt (October 2025).
+    authors: &id001
+    - name: Katrina A. Gundlach
+      affiliation_name: Pacific University; Institute of Biology Leiden, Leiden University
+      primary_author_status: true
+      corresponding_author_status: false
+      ORCID: 0000-0003-4799-0729
+    - name: Oda H. Schiøtz
+      affiliation_name: Research Group CryoEM Technology, Max Planck Institute of Biochemistry
+      primary_author_status: true
+      corresponding_author_status: false
+      ORCID: 0009-0008-3301-8270
+    - name: Mark S. Ladinsky
+      affiliation_name: Biology and Biological Engineering, California Institute of Technology
+      primary_author_status: false
+      corresponding_author_status: false
+      ORCID: 0000-0002-1036-3513
+    - name: Colin Raimann
+      affiliation_name: Research Group CryoEM Technology, Max Planck Institute of Biochemistry
+      primary_author_status: false
+      corresponding_author_status: false
+      ORCID: 0009-0009-9093-8679
+    - name: Michael Rheinberger
+      affiliation_name: Research Group CryoEM Technology, Max Planck Institute of Biochemistry; Research Institute
+        of Molecular Pathology (IMP), Vienna BioCenter; Institute of Molecular Biotechnology Austria (IMBA), Vienna
+        BioCenter
+      primary_author_status: false
+      corresponding_author_status: false
+      ORCID: 0009-0002-1809-3949
+    - name: Florian Beck
+      affiliation_name: Research Group CryoEM Technology, Max Planck Institute of Biochemistry
+      primary_author_status: false
+      corresponding_author_status: false
+    - name: Barış Gündüz
+      affiliation_name: Research Group CryoEM Technology, Max Planck Institute of Biochemistry; Biosphere Sciences
+        and Engineering, Carnegie Science
+      primary_author_status: false
+      corresponding_author_status: false
+    - name: David Klebl
+      affiliation_name: Department of Cell and Virus Structure, Max Planck Institute of Biochemistry
+      primary_author_status: false
+      corresponding_author_status: false
+      ORCID: 0000-0002-3581-8334
+    - name: Vera Beilinson
+      affiliation_name: Biology and Biological Engineering, California Institute of Technology
+      primary_author_status: false
+      corresponding_author_status: false
+      ORCID: 0000-0002-1259-733X
+    - name: Alexis C. Hargadon
+      affiliation_name: Biosphere Sciences and Engineering, Carnegie Science
+      primary_author_status: false
+      corresponding_author_status: false
+      ORCID: 0000-0002-5616-1052
+    - name: Rob Langelaan
+      affiliation_name: Naturalis Biodiversity Center
+      primary_author_status: false
+      corresponding_author_status: false
+    - name: Martin Rücklin
+      affiliation_name: Institute of Biology Leiden, Leiden University; Naturalis Biodiversity Center
+      primary_author_status: false
+      corresponding_author_status: false
+      ORCID: 0000-0002-7254-837X
+    - name: Ronald W.A. Limpens
+      affiliation_name: Electron Microscopy Facility, Department of Cell and Chemical Biology, Leiden University
+        Medical Center
+      primary_author_status: false
+      corresponding_author_status: false
+      ORCID: 0000-0002-6243-6729
+    - name: Edward G. Ruby
+      affiliation_name: Biology and Biological Engineering, California Institute of Technology
+      primary_author_status: false
+      corresponding_author_status: false
+    - name: Margaret McFall-Ngai
+      affiliation_name: Biology and Biological Engineering, California Institute of Technology; Biosphere Sciences
+        and Engineering, Carnegie Science
+      primary_author_status: false
+      corresponding_author_status: false
+      ORCID: 0000-0002-6046-6238
+    - name: Jürgen M. Plitzko
+      affiliation_name: Research Group CryoEM Technology, Max Planck Institute of Biochemistry
+      primary_author_status: false
+      corresponding_author_status: false
+      ORCID: 0000-0002-6402-8315
+    - name: Ariane Briegel
+      affiliation_name: Institute of Biology Leiden, Leiden University; Integrative Structural Cell Biology Unit,
+        Department of Structural Biology and Chemistry, CNRS UMR3528, Institut Pasteur
+      primary_author_status: false
+      corresponding_author_status: true
+      ORCID: 0000-0003-3733-3725
+      email: ariane.briegel@pasteur.fr
+    dates: &id002
+      deposition_date: '2026-12-22'
+      last_modified_date: '2026-12-22'
+      release_date: '2026-12-22'
+    cross_references: &id003
+      related_database_entries: EMD-59309, EMD-59310, EMD-59311, EMD-59312, EMD-59313, EMD-59314
+    funding:
+    - funding_agency_name: Gordon and Betty Moore Foundation
+      grant_id: '9328'
+    - funding_agency_name: Max Planck Society
+      grant_id: null
+    - funding_agency_name: European Union Horizon Europe
+      grant_id: '101094250'
+    - funding_agency_name: European Union
+      grant_id: '951292'
+    - funding_agency_name: M. J. M. Murdock Charitable Trust
+      grant_id: 1-339-02548
+    sample_type: tissue
+    organism:
+      name: Euprymna scolopes
+      taxonomy_id: 6613
+    tissue:
+      name: photophore
+      id: UBERON:4300194
+    cell_type:
+      name: epithelial cell
+      id: CL:0000066
+    development_stage:
+      name: juvenile stage
+      id: UBERON:0034919
+    disease:
+      name: normal
+      id: PATO:0000461
+    assay:
+      name: microscopy assay
+      id: EFO:0002909
+    sample_preparation: Juvenile Euprymna scolopes hatched in artificial seawater were colonized overnight with
+      5000 CFU/ml GFP-labelled Vibrio fischeri ES401, confirmed symbiotic by luminescence and processed at the 24
+      h time point. Hatchlings were stained for 30 min with CellTracker Orange CMRA, rinsed, anesthetized in 2%
+      ethanol in artificial seawater, and the light organs were dissected. Light organs were placed in the 200 µm
+      well of 3 mm type A carriers filled with 20% Ficoll 400 in artificial seawater, covered with a 1-hexadecene-coated
+      type B carrier and high-pressure frozen (Bal-Tec HPM 010 or Leica EM ICE).
+    grid_preparation: Bacteria-filled crypts were located in the frozen carriers by cryo-confocal fluorescence and
+      a tissue block was trench-milled by cryo-FIB under in-chamber fluorescence control (Aquilos with METEOR, or
+      HydraBio with iFLM). The block was extracted with a copper-block-adapted EasyLift needle and sectioned by
+      Serial Lift-Out onto a 100/400 mesh copper receiver grid; sections containing GFP signal were thinned to ~20
+      µm wide lamellae of ~200 nm final thickness.
+    other_setup: Serial Lift-Out, cryo-FIB milling, cryo-CLEM, symbiont strain Vibrio fischeri ES401-GFP
+  sources:
+  - literal:
+      value:
+      - '10544'
+dataset_keyphotos:
+- sources:
+  - literal:
+      value:
+        snapshot: null
+        thumbnail: null
+depositions:
+- metadata:
+    deposition_identifier: 10371
+    deposition_title: Nanoscale imaging of native symbiotic animal tissue using a multimodal large volume imaging
+      pipeline for cryo-electron tomography
+    deposition_description: Tilt series and tomograms from two cryo-ET acquisitions of Serial Lift-Out lamellae
+      of the symbiotic light organ of juvenile Euprymna scolopes colonized by Vibrio fischeri. The data visualize
+      the host-microbe interface in a near-native state and were used for subtomogram averaging of host and bacterial
+      ribosomes, squid haemocyanin and acetyl-CoA carboxylase filaments.
+    deposition_types:
+    - dataset
+    authors: *id001
+    dates: *id002
+    cross_references: *id003
+  sources:
+  - literal:
+      value:
+      - 10371
+deposition_keyphotos:
+- sources:
+  - literal:
+      value:
+        snapshot: null
+        thumbnail: null
+runs:
+- sources:
+  - source_glob:
+      list_glob: cdp-ingestion-mcp-generated-rawtlt/*.rawtlt
+      name_regex: (.*)\.rawtlt$
+voxel_spacings:
+- sources:
+  - literal:
+      value:
+      - 10.000
+tiltseries:
+- metadata:
+    acceleration_voltage: 300000
+    spherical_aberration_constant: 2.7
+    pixel_spacing: 10.0
+    binning_from_frames: 5.291
+    camera:
+      manufacturer: TFS
+      model: FALCON 4i
+      acquire_mode: counting
+    microscope:
+      manufacturer: TFS
+      model: TITAN KRIOS G4
+      additional_info: Energy filter slit width 10 eV
+    microscope_optical_setup:
+      energy_filter: Selectris X
+      image_corrector: null
+      phase_plate: null
+    data_acquisition_software: '{acquisition_software}'
+    is_aligned: false
+    tilt_axis: -95.81
+    tilt_range:
+      min: float {tilt_series_min_tilt}
+      max: float {tilt_series_max_tilt}
+    tilt_step: float {tilt_step}
+    tilt_series_quality: int {tilt_series_quality}
+    tilting_scheme: dose-symmetric
+    total_flux: float {tilt_series_total_flux}
+  sources:
+  - source_glob:
+      list_glob: '{session_dir}/tiltseries/{position}/{position}.st'
+frames:
+- metadata:
+    dose_rate: float {dose_rate}
+    is_gain_corrected: false
+  sources:
+  - source_glob:
+      list_glob: '{session_dir}/frames/{position}_[0-9][0-9][0-9]_*.eer'
+gains:
+- sources:
+  - source_glob:
+      list_glob: '{session_dir}/frames/{gain_file}'
+collection_metadata:
+- sources:
+  - source_glob:
+      list_glob: '{session_dir}/mdoc/{position}.mdoc'
+rawtilts:
+- sources:
+  - source_glob:
+      list_glob: cdp-ingestion-mcp-generated-rawtlt/{run_name}.rawtlt
+tomograms:
+- metadata:
+    reconstruction_software: Warp
+    reconstruction_method: Fourier Space
+    processing: denoised
+    processing_software: cryoCARE
+    ctf_corrected: true
+    fiducial_alignment_status: NON_FIDUCIAL
+    tomogram_version: 1.0
+    voxel_spacing: 10.000
+    offset:
+      x: 0
+      y: 0
+      z: 0
+    affine_transformation_matrix:
+    - - 1
+      - 0
+      - 0
+      - 0
+    - - 0
+      - 1
+      - 0
+      - 0
+    - - 0
+      - 0
+      - 1
+      - 0
+    - - 0
+      - 0
+      - 0
+      - 1
+    is_visualization_default: true
+    authors: *id001
+    dates: *id002
+    cross_references: *id003
+  sources:
+  - source_glob:
+      list_glob: '{session_dir}/tomograms/{position}_denoised_10A.mrc'
