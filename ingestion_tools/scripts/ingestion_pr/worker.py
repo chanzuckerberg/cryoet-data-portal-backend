@@ -38,9 +38,10 @@ ENFORCE_RESERVATIONS = os.getenv("ENFORCE_RESERVATIONS", "false").lower() in ("t
 
 WAIT_TIME_SECONDS: Final = int(os.getenv("SQS_WAIT_TIME_SECONDS", "20"))
 
-# Standard retries (transient throttling/5xx back off and retry) on every AWS client, not just SQS.
-_BOTO_RETRIES = Config(retries={"mode": "standard", "max_attempts": 10})
-s3 = boto3.client("s3", config=_BOTO_RETRIES)
+# Standard retries on every AWS client; region_name is explicit because this botocore reads
+# AWS_DEFAULT_REGION, not AWS_REGION, and the deployment only sets AWS_REGION.
+_BOTO_CONFIG = Config(region_name=os.environ.get("AWS_REGION"), retries={"mode": "standard", "max_attempts": 10})
+s3 = boto3.client("s3", config=_BOTO_CONFIG)
 
 
 class ValidationError(Exception):
@@ -183,7 +184,7 @@ class GitHubIngestionPR:
     def __init__(self):
         if not GITHUB_SECRET_ID:
             raise ConfigError("GITHUB_SECRET_ID is not configured.")
-        secret = boto3.client("secretsmanager", config=_BOTO_RETRIES).get_secret_value(SecretId=GITHUB_SECRET_ID)
+        secret = boto3.client("secretsmanager", config=_BOTO_CONFIG).get_secret_value(SecretId=GITHUB_SECRET_ID)
         creds = json.loads(secret["SecretString"])
         app_id = str(creds.get("app_id") or "")
         private_key = creds.get("private_key") or ""
@@ -350,7 +351,7 @@ class _Shutdown:
 
 
 def run(*, sqs=None, shutdown=None, queue_url=None, process=None):
-    sqs = sqs or boto3.client("sqs", config=_BOTO_RETRIES)
+    sqs = sqs or boto3.client("sqs", config=_BOTO_CONFIG)
     shutdown = shutdown or _Shutdown()
     queue_url = queue_url or os.environ["QUEUE_URL"]
     process = process or process_message
