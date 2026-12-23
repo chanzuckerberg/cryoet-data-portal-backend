@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.25.4](https://github.com/chanzuckerberg/cryoet-data-portal-backend/compare/apiv2-v1.25.3...apiv2-v1.25.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* take tilt series angle list from raw_tlt_path in metadata ([#883](https://github.com/chanzuckerberg/cryoet-data-portal-backend/issues/883)) ([b80893e](https://github.com/chanzuckerberg/cryoet-data-portal-backend/commit/b80893e4bda30bac95685305be096a8081bf1377))
+
 ## [1.25.3](https://github.com/chanzuckerberg/cryoet-data-portal-backend/compare/apiv2-v1.25.2...apiv2-v1.25.3) (2026-10-27)
 
 
