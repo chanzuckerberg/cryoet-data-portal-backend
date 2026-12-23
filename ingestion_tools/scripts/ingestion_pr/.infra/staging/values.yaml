@@ -2,7 +2,7 @@ stack:
   services:
     ingestion-pr-worker:
       image:
-        tag: sha-892e941
+        tag: sha-8ba6fa7
       serviceAccount:
         annotations:
           eks.amazonaws.com/role-arn: arn:aws:iam::908710317728:role/cryoetportal-ingestion-promoter-worker
